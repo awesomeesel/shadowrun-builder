@@ -11,6 +11,38 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 42,
+    date: '2026-11-30',
+    title: 'SINs at the table',
+    items: [
+      'SINs & licenses on the play screen: mark the SIN you’re using, set one to Flagged (wanted, watched) or Burned, see the licenses on each, and keep a note per SIN (with @-names).',
+      'At Heat 10 the team’s lowest-rated SIN burns (CRB p. 236): the play screen and End session offer to mark it. Licenses on a burned SIN can’t be used in the shop.',
+      '@-names of several words work the first time too, when they start with capitals: “@Lone Star”, “@Mama Yu”.',
+    ],
+  },
+  {
+    id: 41,
+    date: '2026-11-30',
+    title: '@-names in your notes',
+    items: [
+      'Write @ before a name in your notes (people, places, gangs, anything): it turns dark red and goes into a register. Your contacts, teammates and Johnsons are suggested as you type; new names are added when you first write them.',
+      'The names in a note show as tags underneath; tap one to see everything written about it before, with dates.',
+      'Who’s who on the campaign page lists everyone and everything you’ve written with @, searchable. GMs get one for the campaign, from their notes, cast, run log and jobs.',
+      'Works in session notes, quick notes, the session log, downtime, your runner’s notes, and the GM’s notes, cast, run log and jobs.',
+    ],
+  },
+  {
+    id: 40,
+    date: '2026-11-30',
+    title: 'Commlink chat and legwork',
+    items: [
+      'A Commlink button on the campaign page opens the campaign’s chat: talk to the team, or whisper to one runner. GMs can speak as anyone from the cast, like Mr. Johnson. New messages are counted on the button.',
+      'Legwork: GMs add questions to a job, with what the runners learn at each number of hits (CRB p. 50). Generated jobs come with two to start from.',
+      'Players press Dig… on a question: ask a contact (their Connection ×2 against your Influence + Charisma + Loyalty, CRB p. 51), search the Matrix (Electronics + Intuition, CRB p. 183), or roll something else. The result goes to the commlink.',
+      'The GM sees the roll on the job and shows what was found with one tap; players only ever get what the GM shows.',
+    ],
+  },
+  {
     id: 39,
     date: '2026-11-30',
     title: 'More gear read from your books',

@@ -1,6 +1,6 @@
 import { CornerDownLeft, NotebookPen } from 'lucide-react'
 import { useState } from 'react'
-import { noAutofill } from '../../../components/noAutofill'
+import { MentionField } from '../../../notes/MentionField'
 
 /**
  * A one-line note box at the top of the session, for jotting things down
@@ -29,14 +29,15 @@ export function QuickNote({ notes, onAdd }: { notes: string; onAdd: (text: strin
       >
         <label className="relative min-w-0 flex-1">
           <NotebookPen className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted" />
-          <input
-            {...noAutofill}
-            className="input w-full py-2 pl-8"
-            placeholder="Quick note: a name, a clue…"
+          <MentionField
+            multiline={false}
+            className="py-2 pl-8"
+            placeholder="Quick note: a name, a clue… (@ for names)"
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-label="Quick note"
-            enterKeyHint="done"
+            onChange={setText}
+            onEnter={add}
+            showTags={false}
+            ariaLabel="Quick note"
           />
         </label>
         <button className="btn px-3" disabled={!text.trim()} aria-label="Add note" title="Add to the session notes">

@@ -55,6 +55,7 @@ import { DamageDialog } from './play/DamageDialog'
 import { DowntimeDialog } from './play/DowntimeDialog'
 import { KarmaSwapDialog } from './play/KarmaSwap'
 import { OrdersList } from './play/Orders'
+import { SinsSection } from './play/SinsSection'
 import { ShopDialog } from './play/ShopDialog'
 import { WhatChanged } from './play/WhatChanged'
 import { changesSinceLastSession } from '../../rules/sr6/changes'
@@ -621,9 +622,11 @@ function ActiveSession({
 
       <ContactsSection character={character} update={update} onRoll={doRoll} />
 
+      <SinsSection character={character} update={update} />
+
       <QualityReminders character={character} />
 
-      <PlayerJobs characterId={character.id} />
+      <PlayerJobs characterId={character.id} character={character} update={update} />
       <HandoutsSection characterId={character.id} />
 
       <Section title="Session notes" icon={<NotebookPen className="size-4" />} className="lg:col-span-2">

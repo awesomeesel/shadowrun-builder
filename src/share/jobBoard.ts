@@ -27,6 +27,13 @@ export function playerJobs(campaign: Pick<Campaign, 'jobs' | 'cast'>): PlayerJob
       deadline: j.deadline,
       brief: j.brief,
       objectives: j.objectives.map((o) => ({ text: o.text, done: o.done })),
+      // Only what the GM has revealed leaves the GM's device.
+      legwork: (j.legwork ?? []).map((t) => ({
+        id: t.id,
+        question: t.question,
+        tiers: t.tiers.filter((x) => x.revealed).map((x) => ({ hits: x.hits, text: x.text })),
+        hidden: t.tiers.filter((x) => !x.revealed).length,
+      })),
     }))
 }
 

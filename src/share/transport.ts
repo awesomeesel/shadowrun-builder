@@ -35,6 +35,15 @@ export interface BoardDoc {
   updatedAt: string
 }
 
+/** A message in the campaign's chat, from anyone in it. */
+export interface ChatDoc {
+  /** User id of whoever wrote it; only they (or the GM) can remove it. */
+  author: string
+  /** Sealed ChatPayload. */
+  data: string
+  createdAt: string
+}
+
 export interface Transport {
   /** This device's user id (anonymous sign-in), stable until site data is cleared. */
   userId(): Promise<string>
@@ -72,6 +81,16 @@ export interface Transport {
     onChange: (board: BoardDoc | null) => void,
     onError: (error: Error) => void,
   ): () => void
+  /** Anyone in the campaign: post to its chat. */
+  postChat(roomId: string, message: ChatDoc): Promise<string>
+  /** The author or the GM: remove a chat message. */
+  deleteChat(roomId: string, messageId: string): Promise<void>
+  /** Live updates of the campaign's newest chat messages. */
+  watchChat(
+    roomId: string,
+    onChange: (messages: Map<string, ChatDoc>) => void,
+    onError: (error: Error) => void,
+  ): () => void
   /** Live messages: for one sheet (players), or all of them when `to` is null (the GM). */
   watchMessages(
     roomId: string,
@@ -87,6 +106,11 @@ export function memoryServer() {
   const sheets = new Map<string, Map<string, SheetDoc>>()
   const messages = new Map<string, Map<string, MessageDoc>>()
   const boards = new Map<string, BoardDoc>()
+  const chats = new Map<string, Map<string, ChatDoc>>()
+  const chatWatchers = new Set<{ roomId: string; fn: (m: Map<string, ChatDoc>) => void }>()
+  const notifyChat = (roomId: string) => {
+    for (const w of chatWatchers) if (w.roomId === roomId) w.fn(new Map(chats.get(roomId) ?? []))
+  }
   const gmKeys = new Map<string, string>()
   const gmDevices = new Map<string, Set<string>>()
   const isGm = (roomId: string, uid: string) => rooms.get(roomId)?.gm === uid || !!gmDevices.get(roomId)?.has(uid)
@@ -175,6 +199,27 @@ export function memoryServer() {
       onChange(boards.get(watcher.key) ?? null)
       return () => boardWatchers.delete(watcher)
     },
+    postChat: async (roomId, message) => {
+      if (!rooms.has(roomId) || message.author !== uid) throw new Error('permission-denied')
+      const id = crypto.randomUUID()
+      if (!chats.has(roomId)) chats.set(roomId, new Map())
+      chats.get(roomId)!.set(id, message)
+      notifyChat(roomId)
+      return id
+    },
+    deleteChat: async (roomId, messageId) => {
+      const message = chats.get(roomId)?.get(messageId)
+      if (!message) return
+      if (message.author !== uid && !isGm(roomId, uid)) throw new Error('permission-denied')
+      chats.get(roomId)!.delete(messageId)
+      notifyChat(roomId)
+    },
+    watchChat: (roomId, onChange) => {
+      const watcher = { roomId, fn: onChange }
+      chatWatchers.add(watcher)
+      onChange(new Map(chats.get(roomId) ?? []))
+      return () => chatWatchers.delete(watcher)
+    },
     watchMessages: (roomId, to, onChange) => {
       if (to === null ? !isGm(roomId, uid) : !to.startsWith(`${uid}_`)) throw new Error('permission-denied')
       const watcher = { roomId, to, fn: onChange }
@@ -183,5 +228,5 @@ export function memoryServer() {
       return () => messageWatchers.delete(watcher)
     },
   })
-  return { client, rooms, sheets, messages, boards }
+  return { client, rooms, sheets, messages, boards, chats }
 }

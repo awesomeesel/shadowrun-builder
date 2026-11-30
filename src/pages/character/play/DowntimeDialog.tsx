@@ -2,8 +2,8 @@ import { CalendarClock, GraduationCap, HeartPulse, House, Plus, X } from 'lucide
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
-import { noAutofillField } from '../../../components/noAutofill'
 import { NumberInput } from '../../../components/ui'
+import { MentionField } from '../../../notes/MentionField'
 import { LifestyleSchema } from '../../../model/character'
 import {
   applyDowntime,
@@ -344,12 +344,11 @@ export function DowntimeDialog({
           </Block>
 
           <Block title="Anything else?">
-            <textarea
-              {...noAutofillField}
-              className="input min-h-20 w-full"
-              placeholder="Fenced the loot, visited family, fixed up the car…"
+            <MentionField
+              className="min-h-20"
+              placeholder="Fenced the loot, visited family, fixed up the car… (@ for names)"
               value={plan.notes}
-              onChange={(e) => set({ notes: e.target.value })}
+              onChange={(notes) => set({ notes })}
             />
           </Block>
 

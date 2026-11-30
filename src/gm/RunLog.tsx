@@ -1,6 +1,7 @@
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
+import { MentionField } from '../notes/MentionField'
 import { useState } from 'react'
-import { noAutofill, noAutofillField } from '../components/noAutofill'
+import { noAutofill } from '../components/noAutofill'
 import type { Campaign, CampaignJob, CampaignRun, SharedSheet } from '../db/db'
 import { isFileSheet } from '../share/campaigns'
 import { gmSends, sendToRunner } from '../share/messages'
@@ -278,13 +279,11 @@ function RunForm({
       )}
       <label>
         <div className="mb-1 text-xs text-muted">What happened</div>
-        <textarea
-          {...noAutofillField}
-          className="input field-sizing-content min-h-16 w-full"
-          rows={2}
+        <MentionField
+          className="field-sizing-content min-h-16"
           placeholder="Who they met, what went wrong, what they took, loose ends…"
           value={draft.notes}
-          onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+          onChange={(v) => setDraft({ ...draft, notes: v })}
         />
       </label>
       {isNew && canSend && (

@@ -1,4 +1,8 @@
 import { openRules, RULES_SHORTCUT } from '../components/rulesStore'
+import { MentionField } from '../notes/MentionField'
+import { MentionProvider } from '../notes/scope'
+import { campaignRegister } from '../notes/registers'
+import { WhoIsWho } from '../notes/WhoIsWho'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowLeft,
@@ -24,7 +28,7 @@ import QRCode from 'qrcode'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useNavigate, useParams } from 'react-router'
 import { Portrait } from '../components/art'
-import { noAutofill, noAutofillField } from '../components/noAutofill'
+import { noAutofill } from '../components/noAutofill'
 import { db, type Campaign, type CampaignJob, type OutboxItem, type SharedSheet } from '../db/db'
 import { parseImportFile } from '../model/fileFormat'
 import { computeDerived } from '../rules/sr6/derived'
@@ -52,6 +56,7 @@ import { cancelMessage, describeMessage, gmSends } from '../share/messages'
 import { updateCampaign } from './store'
 import { CastSection } from './Cast'
 import { GmSessionCard } from './GmSession'
+import { ChatDock } from '../share/Commlink'
 import { campaignSettings } from '../share/settingsBoard'
 import { changesSinceLastSession } from '../rules/sr6/changes'
 import { WhatChanged } from '../pages/character/play/WhatChanged'
@@ -182,181 +187,188 @@ export function CampaignPage() {
     navigate(`/gm/${encounter.id}`)
   }
 
+  const register = campaignRegister(campaign, runners)
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8">
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Link to="/gm" className="text-muted hover:text-fg" aria-label="Back to the GM screen">
-          <ArrowLeft className="size-5" />
-        </Link>
-        <h1 className="mr-auto font-display text-3xl font-semibold">{campaign.name}</h1>
-        <button
-          className={`btn ${campaign.sketch?.shown ? 'border-accent text-accent' : ''}`}
-          onClick={() => setSketching(true)}
-          title="Scribble a rough layout and show it to the players"
-        >
-          <PenLine className="size-4" /> Sketch
-          {campaign.sketch?.shown && <span className="text-[10px]">shown</span>}
-        </button>
-        {campaign.joinHidden && (
-          <button className="btn" onClick={() => setShowJoin(true)} title="QR code, code and password for players">
-            <QrCode className="size-4" /> Join info
+    <MentionProvider sources={register.sources} known={register.known}>
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8">
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <Link to="/gm" className="text-muted hover:text-fg" aria-label="Back to the GM screen">
+            <ArrowLeft className="size-5" />
+          </Link>
+          <h1 className="mr-auto font-display text-3xl font-semibold">{campaign.name}</h1>
+          <button
+            className={`btn ${campaign.sketch?.shown ? 'border-accent text-accent' : ''}`}
+            onClick={() => setSketching(true)}
+            title="Scribble a rough layout and show it to the players"
+          >
+            <PenLine className="size-4" /> Sketch
+            {campaign.sketch?.shown && <span className="text-[10px]">shown</span>}
           </button>
-        )}
-        <button className="btn" onClick={openRules} title={`Search the rules (${RULES_SHORTCUT})`}>
-          <BookOpen className="size-4" /> <span className="hidden sm:inline">Rules</span>
-        </button>
-      </div>
-      <BackupStatus />
-      <div className="grid grid-cols-1 gap-8">
-        <GmAccessNotice campaign={campaign} />
-        <GmSessionCard campaign={campaign} runners={runners} />
-        {!campaign.joinHidden && (
-          <JoinCard campaign={campaign} onHide={() => void updateCampaign(campaign.id, { joinHidden: true })} />
-        )}
-        <section>
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <h2 className="mr-auto flex items-center gap-2 font-display text-xl">
-              <Users className="size-5 text-accent" /> Runners
-              <span className="text-xs font-normal text-muted">
-                {campaign.error ? (
-                  <span className="text-amber">{campaign.error}</span>
-                ) : (
-                  campaign.lastSyncAt && `live · last update ${timeAgo(campaign.lastSyncAt)}`
-                )}
-              </span>
-            </h2>
-            {runners.some((s) => !isFileSheet(s)) && (
+          {campaign.joinHidden && (
+            <button className="btn" onClick={() => setShowJoin(true)} title="QR code, code and password for players">
+              <QrCode className="size-4" /> Join info
+            </button>
+          )}
+          <button className="btn" onClick={openRules} title={`Search the rules (${RULES_SHORTCUT})`}>
+            <BookOpen className="size-4" /> <span className="hidden sm:inline">Rules</span>
+          </button>
+        </div>
+        <BackupStatus />
+        <div className="grid grid-cols-1 gap-8">
+          <GmAccessNotice campaign={campaign} />
+          <GmSessionCard campaign={campaign} runners={runners} />
+          <ChatDock campaign={campaign} me={{ kind: 'gm' }} />
+          {!campaign.joinHidden && (
+            <JoinCard campaign={campaign} onHide={() => void updateCampaign(campaign.id, { joinHidden: true })} />
+          )}
+          <section>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h2 className="mr-auto flex items-center gap-2 font-display text-xl">
+                <Users className="size-5 text-accent" /> Runners
+                <span className="text-xs font-normal text-muted">
+                  {campaign.error ? (
+                    <span className="text-amber">{campaign.error}</span>
+                  ) : (
+                    campaign.lastSyncAt && `live · last update ${timeAgo(campaign.lastSyncAt)}`
+                  )}
+                </span>
+              </h2>
+              {runners.some((s) => !isFileSheet(s)) && (
+                <button
+                  className="btn text-sm"
+                  onClick={() => setHandout(true)}
+                  title="A map, a picture or a message, to the players’ phones"
+                >
+                  <ImageIcon className="size-4" /> Handout
+                </button>
+              )}
               <button
                 className="btn text-sm"
-                onClick={() => setHandout(true)}
-                title="A map, a picture or a message, to the players’ phones"
+                onClick={() => fileInput.current?.click()}
+                title="A character file a player sent you (for when there's no internet)"
               >
-                <ImageIcon className="size-4" /> Handout
+                <FileInput className="size-4" /> Import a runner’s file
               </button>
-            )}
-            <button
-              className="btn text-sm"
-              onClick={() => fileInput.current?.click()}
-              title="A character file a player sent you (for when there's no internet)"
-            >
-              <FileInput className="size-4" /> Import a runner’s file
-            </button>
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".json,application/json"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                void importFiles(e.target.files)
-                e.target.value = ''
-              }}
-            />
-          </div>
-          {notice && <p className="mb-2 text-sm text-accent">{notice}</p>}
-          {handout && <HandoutDialog campaign={campaign} runners={runners} onClose={() => setHandout(false)} />}
-          {sketching && <SketchPad campaign={campaign} onClose={() => setSketching(false)} />}
-          <SendSettings campaign={campaign} />
-          {runners.length === 0 ? (
-            <div className="card p-6 text-sm text-muted">
-              No runners yet. Players scan the QR code or open the link, then pick the runner they play.
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".json,application/json"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  void importFiles(e.target.files)
+                  e.target.value = ''
+                }}
+              />
             </div>
-          ) : (
-            <ul className="grid gap-2">
-              {runners.map((s) => (
-                <RunnerRow key={s.id} sheet={s} campaign={campaign} />
-              ))}
-            </ul>
-          )}
-        </section>
-        {runners.length > 0 && <PartyOverview runners={runners} />}
-        <TableFeed runners={runners} />
-        <JobsSection
-          campaign={campaign}
-          encounters={encounters ?? []}
-          onPayOut={(job) => {
-            setPayout(job)
-            requestAnimationFrame(() =>
-              document.querySelector('[data-jump="Run log"]')?.scrollIntoView({ behavior: 'smooth' }),
-            )
-          }}
-        />
-        <CastSection campaign={campaign} />
-        <section>
-          <div className="mb-2 flex items-center gap-2">
-            <h2 className="mr-auto flex items-center gap-2 font-display text-xl">
-              <Swords className="size-5 text-accent" /> Encounters
+            {notice && <p className="mb-2 text-sm text-accent">{notice}</p>}
+            {handout && <HandoutDialog campaign={campaign} runners={runners} onClose={() => setHandout(false)} />}
+            {sketching && <SketchPad campaign={campaign} onClose={() => setSketching(false)} />}
+            <SendSettings campaign={campaign} />
+            {runners.length === 0 ? (
+              <div className="card p-6 text-sm text-muted">
+                No runners yet. Players scan the QR code or open the link, then pick the runner they play.
+              </div>
+            ) : (
+              <ul className="grid gap-2">
+                {runners.map((s) => (
+                  <RunnerRow key={s.id} sheet={s} campaign={campaign} />
+                ))}
+              </ul>
+            )}
+          </section>
+          {runners.length > 0 && <PartyOverview runners={runners} />}
+          <TableFeed runners={runners} />
+          <JobsSection
+            campaign={campaign}
+            encounters={encounters ?? []}
+            onPayOut={(job) => {
+              setPayout(job)
+              requestAnimationFrame(() =>
+                document.querySelector('[data-jump="Run log"]')?.scrollIntoView({ behavior: 'smooth' }),
+              )
+            }}
+          />
+          <CastSection campaign={campaign} />
+          <section>
+            <div className="mb-2 flex items-center gap-2">
+              <h2 className="mr-auto flex items-center gap-2 font-display text-xl">
+                <Swords className="size-5 text-accent" /> Encounters
+              </h2>
+              <button
+                className="btn text-sm"
+                onClick={() => setSampling(true)}
+                title="A ready-made fight from the books"
+              >
+                <Shuffle className="size-4" /> Sample
+              </button>
+              <button className="btn btn-primary text-sm" onClick={() => void newEncounterHere()}>
+                <Plus className="size-4" /> New encounter
+              </button>
+            </div>
+            {sampling && (
+              <SampleEncounterDialog
+                campaignId={campaign.id}
+                runners={runners.length || 4}
+                onClose={() => setSampling(false)}
+              />
+            )}
+            <EncounterList encounters={encounters ?? []} empty="No encounters yet. Prepare the next fight here." />
+          </section>
+          <RunLog campaign={campaign} runners={runners} payout={payout} onPayoutDone={() => setPayout(null)} />
+          <WhoIsWho hint="everyone written with @ in your notes, cast, run log and jobs" />
+          <section>
+            <h2 className="mb-2 flex items-center gap-2 font-display text-xl">
+              <NotebookPen className="size-5 text-accent" /> Notes
+              <span className="text-xs font-normal text-muted">only on this device; players never see them</span>
             </h2>
-            <button className="btn text-sm" onClick={() => setSampling(true)} title="A ready-made fight from the books">
-              <Shuffle className="size-4" /> Sample
-            </button>
-            <button className="btn btn-primary text-sm" onClick={() => void newEncounterHere()}>
-              <Plus className="size-4" /> New encounter
+            <MentionField
+              className="field-sizing-content max-h-80 min-h-16 text-sm"
+              placeholder="Plot threads, recurring NPCs, who owes whom, loose ends…"
+              value={campaign.notes ?? ''}
+              onChange={(v) => void updateCampaign(campaign.id, { notes: v })}
+            />
+          </section>
+          <div className="flex flex-wrap gap-2 border-t border-line pt-4 text-sm">
+            <button
+              className="btn text-danger"
+              onClick={async () => {
+                if (
+                  !confirm(
+                    `Close "${campaign.name}"? Players stop sharing and their sheets are removed from the server. Its encounters stay on this device.`,
+                  )
+                )
+                  return
+                try {
+                  await closeCampaign(campaign.id)
+                  navigate('/gm')
+                } catch (e) {
+                  if (e instanceof NotCampaignOwnerError) {
+                    const ok = confirm(
+                      `${e.message} Open it on that device to close it. Remove it from this GM screen and your Drive backup anyway? Players keep sharing until they leave.`,
+                    )
+                    if (ok) {
+                      await removeCampaignHere(campaign.id)
+                      navigate('/gm')
+                    }
+                  } else alert(e instanceof Error ? e.message : String(e))
+                }
+              }}
+            >
+              <Trash2 className="size-4" /> Close campaign
             </button>
           </div>
-          {sampling && (
-            <SampleEncounterDialog
-              campaignId={campaign.id}
-              runners={runners.length || 4}
-              onClose={() => setSampling(false)}
-            />
-          )}
-          <EncounterList encounters={encounters ?? []} empty="No encounters yet. Prepare the next fight here." />
-        </section>
-        <RunLog campaign={campaign} runners={runners} payout={payout} onPayoutDone={() => setPayout(null)} />
-        <section>
-          <h2 className="mb-2 flex items-center gap-2 font-display text-xl">
-            <NotebookPen className="size-5 text-accent" /> Notes
-            <span className="text-xs font-normal text-muted">only on this device; players never see them</span>
-          </h2>
-          <textarea
-            {...noAutofillField}
-            className="input field-sizing-content max-h-80 min-h-16 w-full text-sm"
-            rows={2}
-            placeholder="Plot threads, recurring NPCs, who owes whom, loose ends…"
-            value={campaign.notes ?? ''}
-            onChange={(e) => void updateCampaign(campaign.id, { notes: e.target.value })}
-          />
-        </section>
-        <div className="flex flex-wrap gap-2 border-t border-line pt-4 text-sm">
-          <button
-            className="btn text-danger"
-            onClick={async () => {
-              if (
-                !confirm(
-                  `Close "${campaign.name}"? Players stop sharing and their sheets are removed from the server. Its encounters stay on this device.`,
-                )
-              )
-                return
-              try {
-                await closeCampaign(campaign.id)
-                navigate('/gm')
-              } catch (e) {
-                if (e instanceof NotCampaignOwnerError) {
-                  const ok = confirm(
-                    `${e.message} Open it on that device to close it. Remove it from this GM screen and your Drive backup anyway? Players keep sharing until they leave.`,
-                  )
-                  if (ok) {
-                    await removeCampaignHere(campaign.id)
-                    navigate('/gm')
-                  }
-                } else alert(e instanceof Error ? e.message : String(e))
-              }
-            }}
+        </div>
+        {showJoin && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            onClick={() => setShowJoin(false)}
           >
-            <Trash2 className="size-4" /> Close campaign
-          </button>
-        </div>
+            <JoinCard campaign={campaign} dialog onHide={() => setShowJoin(false)} />
+          </div>
+        )}
       </div>
-      {showJoin && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setShowJoin(false)}
-        >
-          <JoinCard campaign={campaign} dialog onHide={() => setShowJoin(false)} />
-        </div>
-      )}
-    </div>
+    </MentionProvider>
   )
 }
 

@@ -279,6 +279,10 @@ export const SinSchema = z.object({
   name: z.string().default(''),
   rating: int(0),
   notes: text(),
+  /** Clean, flagged (someone's looking for it) or burned (marked criminal, useless; CRB p. 236). */
+  status: z.enum(['clean', 'flagged', 'burned']).default('clean'),
+  /** The identity the runner is using right now. */
+  inUse: z.boolean().default(false),
 })
 
 export const LicenseSchema = z.object({

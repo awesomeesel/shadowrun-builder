@@ -1,3 +1,4 @@
+import { MentionText } from '../../notes/MentionText'
 import {
   Backpack,
   BookOpen,
@@ -266,7 +267,11 @@ export function SheetTab() {
                   <span>
                     {c.name || 'Unnamed contact'}
                     {c.role && <span className="text-muted"> · {c.role}</span>}
-                    {c.notes && <div className="text-xs text-muted">{c.notes}</div>}
+                    {c.notes && (
+                      <div className="text-xs text-muted">
+                        <MentionText text={c.notes} />
+                      </div>
+                    )}
                   </span>
                   <span className="shrink-0 text-xs text-muted tabular-nums" title="Connection / Loyalty">
                     Connection {c.connection} · Loyalty {c.loyalty}
@@ -528,6 +533,12 @@ export function SheetTab() {
                 <li key={sin.id} className="flex justify-between gap-3">
                   <span>
                     SIN: {sin.name || 'Unnamed'}
+                    {sin.inUse && <span className="ml-1 text-xs text-accent">· in use</span>}
+                    {sin.status !== 'clean' && (
+                      <span className={`ml-1 text-xs ${sin.status === 'burned' ? 'text-danger' : 'text-amber'}`}>
+                        · {sin.status === 'burned' ? 'burned' : 'flagged'}
+                      </span>
+                    )}
                     {sin.notes && <div className="text-xs text-muted">{sin.notes}</div>}
                   </span>
                   <span className="shrink-0 text-xs text-muted">

@@ -741,7 +741,18 @@ export function VehiclesSection({ character, update }: { character: Character; u
 const sinFields: FieldDef<Sin>[] = [
   { kind: 'text', key: 'name', label: 'SIN name', span: 5, wide: true, placeholder: 'e.g. Jack Smith' },
   { kind: 'number', key: 'rating', label: 'Rating (0 = real)', span: 2, min: 0 },
-  { kind: 'text', key: 'notes', label: 'Notes', span: 5, wide: true },
+  {
+    kind: 'select',
+    key: 'status',
+    label: 'Status',
+    span: 2,
+    options: [
+      { value: 'clean', label: 'Clean' },
+      { value: 'flagged', label: 'Flagged' },
+      { value: 'burned', label: 'Burned' },
+    ],
+  },
+  { kind: 'text', key: 'notes', label: 'Notes', span: 3, wide: true },
 ]
 
 const licenseFields: FieldDef<License>[] = [

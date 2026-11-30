@@ -1,4 +1,5 @@
 import { Minus, Phone, Plus, StickyNote, Users } from 'lucide-react'
+import { MentionText } from '../../../notes/MentionText'
 import { useState } from 'react'
 import { HelpButton } from '../../../components/Help'
 import { noAutofill } from '../../../components/noAutofill'
@@ -54,7 +55,7 @@ export function ContactsSection({
               </div>
               {lastNote && (
                 <p className="mt-0.5 truncate text-xs text-muted" title={contact.notes}>
-                  {lastNote}
+                  <MentionText text={lastNote} />
                 </p>
               )}
               <div className="mt-2 flex flex-wrap items-center gap-2">

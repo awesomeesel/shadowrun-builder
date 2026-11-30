@@ -10,7 +10,11 @@ import { useCharacterDraft } from '../../hooks/useCharacterDraft'
 import { CharacterSchema, migrateCharacter, type Character } from '../../model/character'
 import { METATYPES } from '../../rules/sr6/metatypes'
 import { adoptOldSessions } from '../../rules/sr6/play'
-import { leaveCampaign, setShared } from '../../share/campaigns'
+import { latestSheets, leaveCampaign, setShared } from '../../share/campaigns'
+import { MentionProvider } from '../../notes/scope'
+import { runnerRegister } from '../../notes/registers'
+import { WhoIsWho } from '../../notes/WhoIsWho'
+import { ChatDock } from '../../share/Commlink'
 import { GmInbox } from '../../share/GmInbox'
 import { HandoutsSection } from '../../share/Handouts'
 import { isLive } from '../../share/sessionBoard'
@@ -19,6 +23,7 @@ import { BattleMapView } from '../character/play/BattleMapView'
 import { PlayerJobs } from '../character/play/PlayerJobs'
 import { SketchView } from '../character/play/SketchView'
 import { PlayArea } from '../character/PlayTab'
+import type { Update } from '../character/CharacterPage'
 import { TeamSection } from './Team'
 
 /**
@@ -95,6 +100,11 @@ export function PlayerCampaignPage() {
 /** The runner played here: their play screen, messages from the GM, and the campaign's boards between sessions. */
 function RunnerPlay({ campaign, runnerId, live }: { campaign: Campaign; runnerId: string; live: LiveSession | null }) {
   const { character, update } = useCharacterDraft(runnerId)
+  const teammates = useLiveQuery(
+    async () => latestSheets(await db.sharedSheets.where('roomId').equals(campaign.id).toArray()),
+    [campaign.id],
+  )
+  const jobs = useLiveQuery(async () => (await db.jobBoards.get(campaign.id))?.jobs ?? [], [campaign.id])
   const [switching, setSwitching] = useState(false)
 
   // Sessions logged before campaigns had their own logs belong here now; nothing is dropped.
@@ -112,46 +122,55 @@ function RunnerPlay({ campaign, runnerId, live }: { campaign: Campaign; runnerId
     )
   }
 
+  const register = runnerRegister(
+    character,
+    (teammates ?? []).map((t) => t.character),
+    jobs ?? [],
+  )
   return (
-    <>
-      <section className="card flex flex-wrap items-center gap-3 p-3">
-        <Portrait src={character.portrait} metatype={character.metatype} className="size-12" />
-        <div className="mr-auto min-w-0">
-          <div className="text-xs tracking-wider text-muted uppercase">Your runner</div>
-          <Link to={`/character/${character.id}`} className="block truncate font-display text-xl hover:text-accent">
-            {character.name}
-          </Link>
-          <div className="truncate text-xs text-muted">
-            {METATYPES[character.metatype].name}
-            {character.concept && ` · ${character.concept}`}
+    <MentionProvider sources={register.sources} known={register.known}>
+      <>
+        <section className="card flex flex-wrap items-center gap-3 p-3">
+          <Portrait src={character.portrait} metatype={character.metatype} className="size-12" />
+          <div className="mr-auto min-w-0">
+            <div className="text-xs tracking-wider text-muted uppercase">Your runner</div>
+            <Link to={`/character/${character.id}`} className="block truncate font-display text-xl hover:text-accent">
+              {character.name}
+            </Link>
+            <div className="truncate text-xs text-muted">
+              {METATYPES[character.metatype].name}
+              {character.concept && ` · ${character.concept}`}
+            </div>
           </div>
-        </div>
-        <Link to={`/character/${character.id}`} className="btn text-xs">
-          <UserRound className="size-4" /> Sheet
-        </Link>
-        {!character.play.session && (
-          <button className="btn text-xs" onClick={() => setSwitching(!switching)}>
-            <Repeat className="size-4" /> Switch runner
-          </button>
-        )}
-      </section>
-      {switching && <PickRunner campaign={campaign} />}
-      <SyncNotice characterId={character.id} name={character.name} />
-      <GmInbox character={character} update={update} />
-      <PlayArea character={character} update={update} place={{ campaignId: campaign.id, live }} />
-      {!character.play.session && <CampaignBoards characterId={character.id} />}
-    </>
+          <Link to={`/character/${character.id}`} className="btn text-xs">
+            <UserRound className="size-4" /> Sheet
+          </Link>
+          {!character.play.session && (
+            <button className="btn text-xs" onClick={() => setSwitching(!switching)}>
+              <Repeat className="size-4" /> Switch runner
+            </button>
+          )}
+        </section>
+        {switching && <PickRunner campaign={campaign} />}
+        <SyncNotice characterId={character.id} name={character.name} />
+        <GmInbox character={character} update={update} />
+        <PlayArea character={character} update={update} place={{ campaignId: campaign.id, live }} />
+        <ChatDock campaign={campaign} me={{ kind: 'runner', name: character.name, characterId: character.id }} />
+        {!character.play.session && <CampaignBoards character={character} update={update} />}
+        <WhoIsWho hint="everyone written with @ in your notes" />
+      </>
+    </MentionProvider>
   )
 }
 
 /** Jobs, map, sketch and handouts between sessions (during one, the play screen shows them). */
-function CampaignBoards({ characterId }: { characterId: string }) {
+function CampaignBoards({ character, update }: { character: Character; update: Update }) {
   return (
     <section className="grid gap-4 lg:grid-cols-2">
-      <BattleMapView characterId={characterId} />
-      <SketchView characterId={characterId} />
-      <PlayerJobs characterId={characterId} />
-      <HandoutsSection characterId={characterId} />
+      <BattleMapView characterId={character.id} />
+      <SketchView characterId={character.id} />
+      <PlayerJobs characterId={character.id} character={character} update={update} />
+      <HandoutsSection characterId={character.id} />
     </section>
   )
 }

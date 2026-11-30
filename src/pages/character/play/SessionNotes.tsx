@@ -1,6 +1,6 @@
 import { Clock } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
-import { noAutofillField } from '../../../components/noAutofill'
+import { MentionField } from '../../../notes/MentionField'
 
 /**
  * The session's notes, oldest first like a diary. It opens scrolled to the
@@ -37,13 +37,12 @@ export function SessionNotes({
 
   return (
     <>
-      <textarea
-        {...noAutofillField}
-        ref={box}
-        className="input min-h-64 w-full"
-        placeholder="Who you met, what you found, who owes you…"
+      <MentionField
+        inputRef={(el) => (box.current = el as HTMLTextAreaElement | null)}
+        className="min-h-64"
+        placeholder="Who you met, what you found, who owes you… Write @ before a name to keep track of it."
         value={notes}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
       />
       <button
         className="btn mt-2 text-xs"

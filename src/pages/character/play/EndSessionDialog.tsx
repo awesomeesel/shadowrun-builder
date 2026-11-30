@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { keepDriveSignedIn } from '../../../cloud/cloud'
 import { endSession, sessionEntries } from '../../../rules/sr6/play'
+import { BURN_HEAT, setSin, sinToBurn } from '../../../rules/sr6/sins'
 import type { CharacterContext } from '../CharacterPage'
 import { HealDialog } from './HealDialog'
 
@@ -19,6 +20,10 @@ export function EndSessionDialog({
   const [healing, setHealing] = useState(false)
   const [heat, setHeat] = useState(0)
   const [reputation, setReputation] = useState(0)
+  const [burnIt, setBurnIt] = useState(true)
+  const heatAfter = Math.max(0, character.heat + heat)
+  // Only when this session takes Heat to 10 or more.
+  const toBurn = heatAfter >= BURN_HEAT && character.heat < BURN_HEAT ? sinToBurn(character) : undefined
   const stepper = (label: string, value: number, set: (n: number) => void, hint: string) => (
     <div className="flex items-center gap-2" title={hint}>
       <span className="flex-1 text-muted">{label}</span>
@@ -34,7 +39,10 @@ export function EndSessionDialog({
   const entries = sessionEntries(character)
   const end = () => {
     keepDriveSignedIn()
-    update((c) => endSession(c, { clearStun, clearPhysical, heat, reputation }))
+    update((c) => {
+      const ended = endSession(c, { clearStun, clearPhysical, heat, reputation })
+      return burnIt && toBurn ? setSin(ended, toBurn.id, { status: 'burned', inUse: false }) : ended
+    })
     onClose()
   }
   const nuyen = entries.reduce((s, e) => s + e.nuyen, 0)
@@ -91,6 +99,22 @@ export function EndSessionDialog({
             {stepper('Heat gained', heat, setHeat, 'Heat goes up when a run gets loud or leaves a trail.')}
             {stepper('Reputation gained', reputation, setReputation, 'Reputation changes with how the run went.')}
           </div>
+          {toBurn && (
+            <label className="mt-3 flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/10 p-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-accent"
+                checked={burnIt}
+                onChange={(e) => setBurnIt(e.target.checked)}
+              />
+              <span>
+                Heat {heatAfter}: mark {toBurn.name || 'the lowest-rated SIN'} as burned
+                <span className="block text-xs text-muted">
+                  At Heat 10 the team’s lowest-rated SIN is burned (CRB p. 236). Untick if it was someone else’s.
+                </span>
+              </span>
+            </label>
+          )}
           <p className="mt-3 text-xs text-muted">
             Everything else (Edge, ammo, money and karma) is kept as it is now. The session goes into the log.
           </p>

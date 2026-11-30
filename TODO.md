@@ -76,13 +76,14 @@ Ideas and plans for Shadowrun Builder. Add your own anywhere; tick them off with
       logs moved into the runner's campaign; the Play tab leads there.
 - [ ] **Choose the books per campaign** – the GM picks which books are in use; the rest is hidden.
 - [ ] **Drugs and consumables** – duration, crash and the optional addiction test (SWC p. 155).
-- [ ] **Legwork board** – the GM writes what there is to find per job, in tiers; contact, Matrix and meet rolls
-      unlock tiers on the players' phones.
+- [x] **Legwork board** – questions per job with levels by hits (CRB p. 50); players dig in (contact, Matrix
+      search, other) from the campaign page; the GM shows what was found.
 - [ ] **Chases** – range track, vehicles, chase actions per round and crashes (Double Clutch).
 - [ ] **Campaign calendar** – an in-game date that runs and downtime move forward; rent, lying low and healing
       follow game time.
 - [ ] **Dice stats and awards** – luckiest roll, glitches, Edge burned; a recap card at the end of a campaign.
-- [ ] **In-character chat** – commlink-style messages between runners, and from Mr. Johnson to the team.
+- [x] **In-character chat** – the commlink on the campaign page: team messages, whispers, the GM as any cast member;
+      legwork rolls show up there.
 
 ## How to ship
 

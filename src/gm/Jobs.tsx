@@ -1,4 +1,5 @@
 import { Briefcase, Check, Clock, EyeOff, Pencil, Plus, Sparkles, Swords, Trash2, X } from 'lucide-react'
+import { MentionField } from '../notes/MentionField'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
@@ -7,6 +8,7 @@ import { db, type Campaign, type CampaignJob } from '../db/db'
 import type { Encounter } from '../model/encounter'
 import { newEncounter } from '../rules/sr6/encounter'
 import { RunGeneratorDialog } from './generator/RunGenerator'
+import { LegworkEditor, LegworkPanel } from './Legwork'
 import { isFinished, JOB_KINDS, JOB_STATUSES, newJob, putJob, sortJobs } from './jobRules'
 import { updateCampaign } from './store'
 
@@ -233,6 +235,7 @@ function JobCard({
           </ul>
         </div>
       )}
+      <LegworkPanel job={job} onChange={onChange} />
       {others.length > 0 && (
         <div className="flex flex-wrap gap-1.5 text-xs">
           {others.map((m) => (
@@ -385,8 +388,8 @@ function JobDialog({
               <span>
                 Hide from players
                 <span className="block text-xs text-muted">
-                  Players in the campaign see the job, Johnson, pay, deadline, brief and objectives on their Play tab,
-                  never the twists. Hide one they haven’t heard of yet.
+                  Players in the campaign see the job, Johnson, pay, deadline, brief and objectives on their campaign
+                  page, never the twists. Hide one they haven’t heard of yet.
                 </span>
               </span>
             </label>
@@ -447,22 +450,20 @@ function JobDialog({
           </div>
           <label>
             <div className="mb-1 text-xs text-muted">The brief: what the Johnson told them</div>
-            <textarea
-              {...noAutofillField}
-              className="input field-sizing-content min-h-20 w-full"
+            <MentionField
+              className="field-sizing-content min-h-20"
               placeholder="Meet on the 7th floor skybar. Get the prototype out of the dock warehouse before the auction…"
               value={draft.brief}
-              onChange={(e) => setDraft({ ...draft, brief: e.target.value })}
+              onChange={(v) => setDraft({ ...draft, brief: v })}
             />
           </label>
           <label>
             <div className="mb-1 text-xs text-muted">Twists: what the Johnson didn’t say</div>
-            <textarea
-              {...noAutofillField}
-              className="input field-sizing-content min-h-16 w-full"
+            <MentionField
+              className="field-sizing-content min-h-16"
               placeholder="The Yakuza own the warehouse. The Johnson plans to sell them out…"
               value={draft.twists}
-              onChange={(e) => setDraft({ ...draft, twists: e.target.value })}
+              onChange={(v) => setDraft({ ...draft, twists: v })}
             />
           </label>
           <div>
@@ -527,6 +528,7 @@ function JobDialog({
               </button>
             </div>
           </div>
+          <LegworkEditor topics={draft.legwork ?? []} onChange={(legwork) => setDraft({ ...draft, legwork })} />
           {cast.some((m) => m.id !== draft.johnsonId) && (
             <div>
               <div className="mb-1 text-xs text-muted">Others from the cast in it</div>

@@ -28,7 +28,7 @@ export function TableFeed({ runners, limit = 12 }: { runners: SharedSheet[]; lim
       </h2>
       {feed.length === 0 ? (
         <div className="card p-4 text-sm text-muted">
-          Rolls show up here as players make them on the Play tab, while their session is running.
+          Rolls show up here as players make them in a session on their campaign page.
         </div>
       ) : (
         <ol className="card divide-y divide-line text-sm">

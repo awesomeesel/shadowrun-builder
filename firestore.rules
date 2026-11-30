@@ -81,6 +81,20 @@ service cloud.firestore {
         allow delete: if isGm(room);
       }
 
+      // The campaign's chat: everyone in it reads and writes; only the author or the GM removes a
+      // message, and nobody edits one.
+      match /chat/{message} {
+        allow read: if request.auth != null && roomExists(room);
+        allow create: if request.auth != null && roomExists(room)
+          && request.resource.data.keys().hasOnly(['author', 'data', 'createdAt'])
+          && request.resource.data.author == request.auth.uid
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 20000
+          && request.resource.data.createdAt is string;
+        allow update: if false;
+        allow delete: if request.auth != null && (resource.data.author == request.auth.uid || isGm(room));
+      }
+
       // Damage, statuses, Edge, rewards, loot and handouts the GM sends to one runner. Only the GM
       // writes; the player it's for reads it and removes it once accepted or declined.
       match /inbox/{message} {

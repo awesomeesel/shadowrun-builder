@@ -148,6 +148,34 @@ export interface Handout {
   receivedAt: string
 }
 
+/**
+ * Something the runners can dig into during legwork, with what they learn at
+ * each number of hits (CRB p. 50: 1 is common knowledge, 10 deep secrets).
+ */
+export interface LegworkTopic {
+  id: string
+  question: string
+  tiers: { id: string; hits: number; text: string; revealed: boolean }[]
+}
+
+/** A chat message as stored on this device, unsealed. */
+export interface ChatMessage {
+  /** `${roomId}/${messageId}` */
+  id: string
+  roomId: string
+  messageId: string
+  /** User id of the device that wrote it. */
+  author: string
+  createdAt: string
+  from: { kind: 'runner' | 'gm' | 'npc'; name: string; characterId?: string }
+  text: string
+  /** A whisper to one runner (character id); everyone else's app doesn't show it. */
+  to?: string
+  toName?: string
+  /** A legwork roll: what was asked, how, and how many levels it got. */
+  legwork?: { jobId: string; topicId: string; question: string; method: string; level: number }
+}
+
 /** A job as the players see it: no twists, the Johnson by name. */
 export interface PlayerJob {
   id: string
@@ -160,6 +188,8 @@ export interface PlayerJob {
   deadline: string
   brief: string
   objectives: { text: string; done: boolean }[]
+  /** Legwork questions with only what the GM has revealed, and how many levels are still hidden. */
+  legwork?: { id: string; question: string; tiers: { hits: number; text: string }[]; hidden: number }[]
 }
 
 /** The jobs the GM of a joined campaign shows the players, as last received. */
@@ -275,6 +305,8 @@ export interface CampaignJob {
   encounterIds: string[]
   /** Kept off the players' job list (e.g. a job they haven't heard of yet). */
   hidden?: boolean
+  /** What there is to find out, question by question, for the legwork. */
+  legwork?: LegworkTopic[]
   createdAt: string
   updatedAt: string
 }
@@ -323,6 +355,7 @@ export const db = new Dexie('shadowrun-builder') as Dexie & {
   sketchBoards: EntityTable<SketchBoard, 'roomId'>
   sessionBoards: EntityTable<SessionBoard, 'roomId'>
   bookPictures: EntityTable<BookPicture, 'id'>
+  chatMessages: EntityTable<ChatMessage, 'id'>
   syncState: EntityTable<SyncState, 'id'>
   deletedCharacters: EntityTable<DeletedCharacter, 'id'>
   encounters: EntityTable<Encounter, 'id'>
@@ -426,4 +459,7 @@ db.version(14).stores({
 })
 db.version(15).stores({
   bookPictures: 'id, bookId',
+})
+db.version(16).stores({
+  chatMessages: 'id, roomId',
 })

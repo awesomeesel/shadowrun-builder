@@ -101,7 +101,7 @@ export function HandoutViewer({
   )
 }
 
-/** Handouts the player kept from the GM, on the Play tab. */
+/** Handouts the player kept from the GM, on the campaign page. */
 export function HandoutsSection({ characterId }: { characterId: string }) {
   const handouts = useLiveQuery(
     async () => (await db.handouts.where('characterId').equals(characterId).sortBy('receivedAt')).reverse(),

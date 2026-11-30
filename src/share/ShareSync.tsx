@@ -7,6 +7,7 @@ import { playerJobs, publishJobs, watchJobs } from './jobBoard'
 import { mapPayloads, publishMap, watchMap, type MapPayload } from './mapBoard'
 import { watchSketch } from './sketchBoard'
 import { watchSession } from './sessionBoard'
+import { watchChat } from './chat'
 import { campaignSettings, publishSettings, watchSettings } from './settingsBoard'
 import { EncounterSchema } from '../model/encounter'
 
@@ -76,7 +77,7 @@ export function ShareSync() {
       for (const campaign of list) {
         if (!campaign) continue
         const onError = (error: string) => void db.campaigns.update(campaign.id, { error })
-        stops.push(watchCampaign(campaign, onError), watchOutbox(campaign), watchSession(campaign))
+        stops.push(watchCampaign(campaign, onError), watchOutbox(campaign), watchSession(campaign), watchChat(campaign))
       }
     })
     return () => {
@@ -199,6 +200,7 @@ export function ShareSync() {
             watchSketch(campaign),
             watchSession(campaign),
             watchSettings(campaign),
+            watchChat(campaign),
             // Teammates' sheets, for the campaign page's team view.
             watchCampaign(campaign),
           )

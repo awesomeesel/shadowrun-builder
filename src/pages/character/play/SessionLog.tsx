@@ -1,8 +1,9 @@
 import { CalendarClock, ChevronRight, NotebookPen, Trash2 } from 'lucide-react'
+import { MentionText } from '../../../notes/MentionText'
 import { useState } from 'react'
-import { noAutofillField } from '../../../components/noAutofill'
 import { Stat } from '../../../components/sheetParts'
 import { Section } from '../../../components/ui'
+import { MentionField } from '../../../notes/MentionField'
 import type { SessionRecord } from '../../../model/character'
 import { formatDays } from '../../../rules/sr6/format'
 import { deleteSessionRecord, formatDuration, sessionSummary, updateSessionRecord } from '../../../rules/sr6/play'
@@ -65,7 +66,11 @@ function SessionEntry({
           <span className={s.nuyen >= 0 ? 'text-accent' : 'text-danger'}>{signed(s.nuyen, '¥')}</span>
           <span className="ml-2 text-amber">{signed(s.karma)} karma</span>
         </span>
-        {!open && s.notes && <p className="mt-1 line-clamp-1 basis-full pl-7 text-muted">{s.notes}</p>}
+        {!open && s.notes && (
+          <p className="mt-1 line-clamp-1 basis-full pl-7 text-muted">
+            <MentionText text={s.notes} />
+          </p>
+        )}
       </button>
 
       {open && (
@@ -139,19 +144,15 @@ function SessionEntry({
             </div>
           )}
 
-          <label className="block">
+          <div>
             <span className="mb-1 block text-xs font-semibold tracking-wider text-muted uppercase">Notes</span>
-            <textarea
-              {...noAutofillField}
-              className="input min-h-28 w-full"
-              placeholder="What happened? Add notes here any time."
+            <MentionField
+              className="min-h-28"
+              placeholder="What happened? Add notes here any time; @ before a name keeps track of it."
               value={s.notes}
-              onChange={(e) => {
-                const notes = e.target.value
-                update((c) => updateSessionRecord(c, s.id, { notes }))
-              }}
+              onChange={(notes) => update((c) => updateSessionRecord(c, s.id, { notes }))}
             />
-          </label>
+          </div>
 
           <div className="flex justify-between gap-2 text-xs text-muted">
             <span>

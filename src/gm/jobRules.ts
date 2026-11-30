@@ -1,4 +1,4 @@
-import type { CampaignJob } from '../db/db'
+import type { CampaignJob, LegworkTopic } from '../db/db'
 
 export const JOB_STATUSES: { id: CampaignJob['status']; label: string; tone: string }[] = [
   { id: 'offered', label: 'Offered', tone: 'text-amber' },
@@ -60,4 +60,12 @@ export function newJob(): CampaignJob {
 export function putJob(jobs: CampaignJob[], job: CampaignJob): CampaignJob[] {
   const stamped = { ...job, updatedAt: new Date().toISOString() }
   return jobs.some((j) => j.id === job.id) ? jobs.map((j) => (j.id === job.id ? stamped : j)) : [...jobs, stamped]
+}
+
+/** A level of a legwork question, hidden from the players until the GM shows it. */
+export const newTier = (hits: number) => ({ id: crypto.randomUUID(), hits, text: '', revealed: false })
+
+/** A legwork question with a basic and a deeper level to fill in. */
+export function newTopic(question = ''): LegworkTopic {
+  return { id: crypto.randomUUID(), question, tiers: [newTier(1), newTier(3)] }
 }

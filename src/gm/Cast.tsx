@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { MentionText } from '../notes/MentionText'
+import { MentionField } from '../notes/MentionField'
 import { Pencil, Plus, Search, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -6,7 +8,7 @@ import { Link } from 'react-router'
 import { entrySummary } from '../books/toCharacter'
 import { castStatsSummary } from './castStats'
 import { QuickNpcDialog } from './generator/QuickNpc'
-import { noAutofill, noAutofillField } from '../components/noAutofill'
+import { noAutofill } from '../components/noAutofill'
 import { db, type Campaign, type CastMember } from '../db/db'
 import type { NpcEntry } from '../rules/sr6/npc'
 import { Counter } from '../pages/character/play/RollStep'
@@ -93,7 +95,11 @@ export function CastSection({ campaign }: { campaign: Campaign }) {
                           <Trash2 className="size-3.5" />
                         </button>
                       </div>
-                      {m.notes && <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-muted">{m.notes}</p>}
+                      {m.notes && (
+                        <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-muted">
+                          <MentionText text={m.notes} />
+                        </p>
+                      )}
                       <p className="mt-1.5 truncate text-xs text-muted" title={castStatsSummary(m)}>
                         {castStatsSummary(m)}
                       </p>
@@ -214,12 +220,11 @@ function CastDialog({
           </div>
           <label>
             <div className="mb-1 text-xs text-muted">Notes</div>
-            <textarea
-              {...noAutofillField}
-              className="input field-sizing-content min-h-20 w-full"
+            <MentionField
+              className="field-sizing-content min-h-20"
               placeholder="What they want, what they know, how to reach them, what they owe…"
               value={draft.notes}
-              onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+              onChange={(v) => setDraft({ ...draft, notes: v })}
             />
           </label>
           <div>

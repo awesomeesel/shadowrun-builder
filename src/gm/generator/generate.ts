@@ -240,8 +240,35 @@ export function runToJob(run: GeneratedRun): { job: CampaignJob; johnson: CastMe
     brief: `${brief}\n\nThe meet: ${run.meet}.`,
     twists: run.twist,
     objectives: objectives.map((text) => ({ id: crypto.randomUUID(), text, done: false })),
+    legwork: legworkFor(run),
     // Generated jobs start hidden, so the GM can read and change them first.
     hidden: true,
   }
   return { job, johnson }
+}
+
+/** Two questions to dig into, with what more hits turn up; the deepest level hints at the twist. */
+export function legworkFor(run: GeneratedRun): NonNullable<CampaignJob['legwork']> {
+  const tier = (hits: number, text: string) => ({ id: crypto.randomUUID(), hits, text, revealed: false })
+  const where = run.place.replace(/^(a|an|the) /i, '')
+  return [
+    {
+      id: crypto.randomUUID(),
+      question: `What's at the ${where}?`,
+      tiers: [
+        tier(1, `Public records and maps of the ${where}: who owns it and how to get there.`),
+        tier(3, 'The guard shifts and the weak spot in the security.'),
+        tier(5, `Something about ${run.target} nobody advertises.`),
+      ],
+    },
+    {
+      id: crypto.randomUUID(),
+      question: 'Who is really behind the job?',
+      tiers: [
+        tier(2, `The money comes from ${run.employer}.`),
+        tier(4, `${npcName(run.johnson)} has done jobs like this before, not all of them clean.`),
+        tier(6, run.twist),
+      ],
+    },
+  ]
 }

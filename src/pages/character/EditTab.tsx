@@ -1,4 +1,5 @@
 import { BarChart3, Coins, NotebookPen, SlidersHorizontal, Target, UserRound } from 'lucide-react'
+import { MentionField } from '../../notes/MentionField'
 import { BonusEditor } from '../../components/BonusEditor'
 import { computeDerived, explainDerived, formatParts } from '../../rules/sr6/derived'
 import { noAutofill, noAutofillField } from '../../components/noAutofill'
@@ -74,14 +75,11 @@ export function EditTab() {
         <VehiclesSection character={character} update={update} />
         {character.mode !== 'build' && <ResourcesSection character={character} update={update} />}
         <Section title="Notes" icon={<NotebookPen className="size-4" />} className="lg:col-span-2">
-          <textarea
-            {...noAutofillField}
-            className="input min-h-32 w-full"
+          <MentionField
+            className="min-h-32"
+            placeholder="Background, goals, people and places (write @ before a name to keep track of it)."
             value={character.notes}
-            onChange={(e) => {
-              const notes = e.target.value
-              update((c) => ({ ...c, notes }))
-            }}
+            onChange={(notes) => update((c) => ({ ...c, notes }))}
           />
         </Section>
       </div>

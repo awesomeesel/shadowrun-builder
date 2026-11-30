@@ -18,9 +18,14 @@ import {
   setDoc,
   where,
   addDoc,
+  limit,
+  orderBy,
   writeBatch,
 } from 'firebase/firestore'
-import type { BoardDoc, MessageDoc, RoomDoc, SheetDoc, Transport } from './transport'
+import type { BoardDoc, ChatDoc, MessageDoc, RoomDoc, SheetDoc, Transport } from './transport'
+
+/** How many of the newest chat messages a device keeps up with. */
+const CHAT_LIMIT = 200
 
 export function firebaseTransport(config: Record<string, string>): Transport {
   // Reuse the app if this module is loaded again (hot reload in development).
@@ -90,6 +95,34 @@ export function firebaseTransport(config: Record<string, string>): Transport {
     deleteMessage: async (roomId, messageId) => {
       await user()
       await deleteDoc(doc(db, 'rooms', roomId, 'inbox', messageId))
+    },
+    postChat: async (roomId, message) => {
+      await user()
+      return (await addDoc(collection(db, 'rooms', roomId, 'chat'), message)).id
+    },
+    deleteChat: async (roomId, messageId) => {
+      await user()
+      await deleteDoc(doc(db, 'rooms', roomId, 'chat', messageId))
+    },
+    watchChat: (roomId, onChange, onError) => {
+      let stop: (() => void) | null = null
+      let stopped = false
+      user().then(
+        () => {
+          if (stopped) return
+          // The newest messages only; older ones stay on the server until the GM clears the chat.
+          stop = onSnapshot(
+            query(collection(db, 'rooms', roomId, 'chat'), orderBy('createdAt', 'desc'), limit(CHAT_LIMIT)),
+            (snap) => onChange(new Map(snap.docs.map((d) => [d.id, d.data() as ChatDoc]))),
+            onError,
+          )
+        },
+        (error: Error) => onError(error),
+      )
+      return () => {
+        stopped = true
+        stop?.()
+      }
     },
     watchMessages: (roomId, to, onChange, onError) => {
       let stop: (() => void) | null = null

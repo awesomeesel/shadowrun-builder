@@ -244,7 +244,7 @@ export function SketchPad({ campaign, onClose }: { campaign: Campaign; onClose: 
             className="btn h-9 px-3 text-xs"
             onClick={() => void show(true)}
             disabled={busy || !sketch.strokes.length}
-            title="Send the pad as it is to the players’ Play tabs"
+            title="Send the pad as it is to the players’ campaign pages"
           >
             <Eye className="size-4" /> Show to players
           </button>
@@ -296,7 +296,7 @@ export function SketchPad({ campaign, onClose }: { campaign: Campaign; onClose: 
         {shown
           ? changed
             ? 'You’ve drawn more since the players got it: press Update players to send it.'
-            : 'The players see this sketch on their Play tab.'
+            : 'The players see this sketch on their campaign page.'
           : 'Players see nothing until you press Show to players.'}
       </p>
     </div>,

@@ -6,6 +6,7 @@ import { NumberInput } from '../../../components/ui'
 import type { CatalogEntry } from '../../../db/db'
 import { GearSchema } from '../../../model/character'
 import { recordRoll } from '../../../rules/sr6/play'
+import { licenseUsable } from '../../../rules/sr6/sins'
 import {
   contactQuote,
   formatAvailability,
@@ -289,9 +290,10 @@ export function ShopDialog({
                       {character.licenses.length ? 'Pick a license' : 'No licenses on the sheet'}
                     </option>
                     {character.licenses.map((l) => (
-                      <option key={l.id} value={l.id}>
+                      <option key={l.id} value={l.id} disabled={!licenseUsable(character, l)}>
                         {l.name || 'License'} · rating {l.rating}
                         {l.sin ? ` · on ${l.sin}` : ''}
+                        {!licenseUsable(character, l) && ' · SIN burned'}
                       </option>
                     ))}
                   </select>

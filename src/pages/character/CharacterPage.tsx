@@ -8,6 +8,8 @@ import { db } from '../../db/db'
 import { Link, NavLink, Outlet, useParams } from 'react-router'
 import { Portrait } from '../../components/art'
 import { GmInbox } from '../../share/GmInbox'
+import { MentionProvider } from '../../notes/scope'
+import { runnerRegister } from '../../notes/registers'
 import { ShareButton } from '../../share/ShareDialog'
 import { CloudButton } from '../../components/CloudSync'
 import { METATYPE_COLORS } from '../../components/metatypeColors'
@@ -61,6 +63,7 @@ export function CharacterPage() {
       isActive ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-fg'
     }`
   const inSession = !!character.play.session
+  const register = runnerRegister(character)
   const playingIn = campaigns?.find((c) => c.characterIds.includes(character.id))
 
   return (
@@ -133,8 +136,10 @@ export function CharacterPage() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 print:max-w-none print:p-0">
         <SyncNotice characterId={character.id} name={character.name} />
         <ConflictCopy character={character} flush={flush} />
-        <GmInbox character={character} update={update} />
-        <Outlet context={{ character, update } satisfies CharacterContext} />
+        <MentionProvider sources={register.sources} known={register.known}>
+          <GmInbox character={character} update={update} />
+          <Outlet context={{ character, update } satisfies CharacterContext} />
+        </MentionProvider>
       </main>
       <RulesButton />
     </div>
