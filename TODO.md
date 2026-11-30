@@ -46,19 +46,43 @@ Ideas and plans for Shadowrun Builder. Add your own anywhere; tick them off with
 - [x] **Sketch pad** – per campaign: pen, lines, boxes, labels; shown to players when the GM presses Show.
 - [x] **Lifestyle and downtime** – rent that runs out as time passes; a Downtime dialog for rent, Heat, Reputation,
       side work, favors, healing and training; logged with the sessions.
-- [ ] **"What changed" since last session** – karma, gear and damage at a glance.
-- [ ] **Job generator and NPC quick-maker** – one click for a Johnson, objective, location and twist; quick cast
-      members.
+- [x] **"What changed" since last session** – a snapshot at the end of each session; the campaign page and the GM's
+      runner cards show nuyen, karma, ratings, Heat, damage and items bought, learned or lost since.
+- [x] **Job generator and NPC quick-maker** – Generate in Jobs (kind, employer, Johnson, meet, target, place, brief,
+      objectives, twist, pay by the book's 5,000¥ guide); Quick NPC in Cast (name, street name, look, quirk, wants,
+      rough stats by Professional Rating or a book stat block); every part can be rolled again.
 - [x] **Karma shop** – spend karma between runs at the book's prices (attributes, skills, specializations,
       qualities, spells), logged in the karma history.
 - [x] **Initiation and submersion** – 10 + grade karma; raises the Magic/Resonance limit above 6 and gives
       metamagics/echoes.
 - [x] **Healing between runs** – first aid, medkit and natural healing rolls in the end-session dialog.
-- [ ] **Commlink import for mages, deckers and riggers** – field names now follow Roll20's SR6 sheet importer
-      (spells, adept powers, drones); still worth testing with a real mage, decker and rigger export.
+- [x] **Commlink import for mages, deckers and riggers** – read best-effort from Roll20's SR6 field names; no real
+      exports to test with, so anything in an unexpected shape is skipped (never a crash) and the import report says
+      to check spells, powers, vehicles and Matrix gear.
 - [x] **Printable sheet** – a print/PDF view of the character sheet.
 - [x] **Jump menu for the Edit tab** – it's a long page.
 - [x] **"New version available" banner** – so nobody needs Cmd+Shift+R after an update.
+
+## Ideas from looking at other tools (2026-11)
+
+- [ ] **Install on the phone and work offline** – an installable app (PWA) that keeps working when the table's wifi
+      drops.
+- [x] **Shopping with Availability** – shop/Matrix with delivery days and license checks, or contacts (Connection,
+      Heat vs Loyalty, finder's fee, rush); orders arrive with downtime; the GM can say OK or no.
+- [x] **Players see their team** – part of the campaign page: teammates' damage, statuses, Edge, initiative and a
+      short sheet.
+- [x] **Campaign page and sessions in campaigns** – players get a campaign page (runner, session, team, jobs, map,
+      sketch, handouts, downtime, shop); the GM starts and ends the session; one runner per campaign; older session
+      logs moved into the runner's campaign; the Play tab leads there.
+- [ ] **Choose the books per campaign** – the GM picks which books are in use; the rest is hidden.
+- [ ] **Drugs and consumables** – duration, crash and the optional addiction test (SWC p. 155).
+- [ ] **Legwork board** – the GM writes what there is to find per job, in tiers; contact, Matrix and meet rolls
+      unlock tiers on the players' phones.
+- [ ] **Chases** – range track, vehicles, chase actions per round and crashes (Double Clutch).
+- [ ] **Campaign calendar** – an in-game date that runs and downtime move forward; rent, lying low and healing
+      follow game time.
+- [ ] **Dice stats and awards** – luckiest roll, glitches, Edge burned; a recap card at the end of a campaign.
+- [ ] **In-character chat** – commlink-style messages between runners, and from Mr. Johnson to the team.
 
 ## How to ship
 

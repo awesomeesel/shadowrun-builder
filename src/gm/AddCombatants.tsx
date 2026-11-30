@@ -249,7 +249,9 @@ function RunnerForm({ add, campaignId, participants }: { add: Add; campaignId?: 
   )
   // This campaign's runners first, then any others shared with this device.
   const shared = useLiveQuery(async () => {
-    const all = await db.sharedSheets.toArray()
+    // Not teammates from campaigns this device only plays in.
+    const playing = new Set((await db.campaigns.where('role').equals('player').primaryKeys()) as string[])
+    const all = (await db.sharedSheets.toArray()).filter((s) => !playing.has(s.roomId))
     const own = all.filter((s) => s.roomId === campaignId)
     // Runners already in the fight, by character: also when their card links an older copy of the sheet.
     const inFight = new Set(

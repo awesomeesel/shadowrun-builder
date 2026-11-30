@@ -311,7 +311,7 @@ export const LedgerEntrySchema = z.object({
   nuyen: int(0),
   karma: int(0),
   note: text(),
-  /** Karma spent in the karma shop; undone there, since the change has to be reversed too. */
+  /** Bought in the karma shop or the gear shop; undone there, since the purchase has to be reversed too. */
   purchase: z.boolean().default(false),
 })
 
@@ -335,6 +335,10 @@ export const SessionRecordSchema = z.object({
   id: id(),
   /** A play session, or downtime between runs. */
   kind: z.enum(['session', 'downtime']).default('session'),
+  /** The campaign it belongs to; older records get the runner's campaign when it's opened. */
+  campaignId: z.string().optional(),
+  /** The GM's session it was part of. */
+  gmSessionId: z.string().optional(),
   /** In-game days that passed (downtime only). */
   days: int(0),
   title: text(),
@@ -354,6 +358,8 @@ export const SessionRecordSchema = z.object({
   edgeStart: z.number().int().nullable().default(null),
   edgeEnd: z.number().int().nullable().default(null),
   rolls: z.array(RollRecordSchema).default([]),
+  /** The runner as the session ended, for "what changed since"; missing on older records. */
+  snapshot: z.object({ values: z.record(z.string(), z.number()), items: z.array(z.string()) }).optional(),
 })
 
 /** A spell the character keeps running; each one is −2 dice on action tests. */
@@ -404,6 +410,27 @@ export const PlayStatusSchema = z.object({
 })
 
 /** State that only matters at the table: current Edge, loaded ammo and the running session. */
+/** Gear bought and not here yet: waiting for the GM's OK, or on its way. */
+export const OrderSchema = z.object({
+  id: id(),
+  name: text(),
+  /** The character list it goes on when it arrives (gear, weapons…), and the item itself. */
+  list: z.string().default('gear'),
+  item: z.record(z.string(), z.unknown()).default({}),
+  /** Nuyen paid, all in. */
+  cost: int(0),
+  availability: int(0),
+  legality: z.enum(['', 'L', 'I']).default(''),
+  /** Where from: "Matrix shop", "Mama Yu (Fixer)". */
+  via: text(),
+  /** Days until it arrives; null when the GM decides. */
+  daysLeft: z.number().int().nullable().default(null),
+  status: z.enum(['asking-gm', 'ordered']).default('ordered'),
+  placedAt: z.string().default(() => new Date().toISOString()),
+  /** How the price was worked out. */
+  breakdown: text(),
+})
+
 export const PlaySchema = z
   .object({
     /** Edge points available right now; null until the first session starts. */
@@ -424,10 +451,14 @@ export const PlaySchema = z
     companions: z.array(CompanionSchema).default([]),
     /** Damage boxes per vehicle id. */
     vehicleDamage: z.record(z.string(), z.number().int()).default({}),
+    orders: z.array(OrderSchema).default([]),
     session: z
       .object({
         title: text(),
         startedAt: z.string(),
+        /** The campaign it's played in, and the GM's session it joined (if any). */
+        campaignId: z.string().optional(),
+        gmSessionId: z.string().optional(),
         notes: text(),
         edgeStart: z.number().int().nullable().default(null),
         rolls: z.array(RollRecordSchema).default([]),
@@ -538,6 +569,7 @@ export type Contact = z.infer<typeof ContactSchema>
 export type Sin = z.infer<typeof SinSchema>
 export type License = z.infer<typeof LicenseSchema>
 export type Lifestyle = z.infer<typeof LifestyleSchema>
+export type Order = z.infer<typeof OrderSchema>
 export type GearItem = z.infer<typeof GearSchema>
 export type Weapon = z.infer<typeof WeaponSchema>
 export type Build = z.infer<typeof BuildSchema>

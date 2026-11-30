@@ -8,14 +8,15 @@ import { formatDays } from '../../../rules/sr6/format'
 import { deleteSessionRecord, formatDuration, sessionSummary, updateSessionRecord } from '../../../rules/sr6/play'
 import type { CharacterContext } from '../CharacterPage'
 
-export function SessionLog({ character, update }: CharacterContext) {
+export function SessionLog({ character, update, campaignId }: CharacterContext & { campaignId?: string }) {
   const [open, setOpen] = useState<string | null>(null)
-  if (character.sessions.length === 0) return null
+  const records = campaignId ? character.sessions.filter((s) => s.campaignId === campaignId) : character.sessions
+  if (records.length === 0) return null
   return (
     <Section title="Session log" icon={<NotebookPen className="size-4" />}>
       <p className="-mt-1 mb-3 text-xs text-muted">Click a session or downtime to see its summary and notes.</p>
       <ol className="grid gap-3">
-        {[...character.sessions].reverse().map((s) => (
+        {[...records].reverse().map((s) => (
           <SessionEntry
             key={s.id}
             record={s}

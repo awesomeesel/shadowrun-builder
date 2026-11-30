@@ -15,7 +15,8 @@ import { BuildTab } from './pages/character/BuildTab'
 import { CharacterPage } from './pages/character/CharacterPage'
 import { EditTab } from './pages/character/EditTab'
 import { KarmaTab } from './pages/character/KarmaTab'
-import { PlayTab } from './pages/character/PlayTab'
+import { PlayMoved } from './pages/character/PlayMoved'
+import { PlayerCampaignPage } from './pages/campaign/PlayerCampaignPage'
 import { SheetTab } from './pages/character/SheetTab'
 import { WizardTab } from './pages/character/WizardTab'
 
@@ -29,6 +30,7 @@ const router = createHashRouter([
   { path: '/gm/campaign/:id', element: <CampaignPage /> },
   { path: '/gm/sheet/:key', element: <SharedSheetPage />, children: [{ index: true, element: <SheetTab /> }] },
   { path: '/join', element: <JoinPage /> },
+  { path: '/campaign/:id', element: <PlayerCampaignPage /> },
   { path: '/rules', element: <RulesPage /> },
   {
     path: '/character/:id',
@@ -38,7 +40,8 @@ const router = createHashRouter([
       { path: 'edit', element: <EditTab /> },
       { path: 'build', element: <BuildTab /> },
       { path: 'wizard', element: <WizardTab /> },
-      { path: 'play', element: <PlayTab /> },
+      // Play happens in campaigns now; old links go there.
+      { path: 'play', element: <PlayMoved /> },
       { path: 'karma', element: <KarmaTab /> },
     ],
   },

@@ -11,6 +11,39 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 35,
+    date: '2026-11-30',
+    title: 'Play in your campaign',
+    items: [
+      'Campaigns have their own page now, and the front page lists the ones you play in and run. You play one runner per campaign.',
+      'Sessions happen in the campaign: the GM starts tonight’s session (maybe for a job) and everyone joins with their runner, or you start one on your own. The Play tab on the runner leads there.',
+      'See the rest of the team: how hurt they are, statuses, Edge and initiative, and a short sheet with attributes, best skills and weapons.',
+      'Jobs, the map, the sketch, handouts, downtime and shopping are all on the campaign page. Your earlier sessions moved into the campaign your runner plays in; nothing was lost.',
+      'GMs see who has joined the session, and end it for everyone when the night is over.',
+    ],
+  },
+  {
+    id: 34,
+    date: '2026-11-30',
+    title: 'Shopping, and what changed since last session',
+    items: [
+      'Shop for gear on the campaign page: pick it from your books or type it in. Buy legal gear from a shop or the Matrix (delivery takes days equal to the Availability; licensed gear needs a license check), or go through a contact: their Connection limits what they can find, paying more stretches it, and Heat above their Loyalty costs extra (CRB p. 245, SWC pp. 155, 194–195).',
+      'Rush orders, finder’s fees and expedited shipping are worked into the price. Gear on its way shows under On order and arrives with downtime, or when you mark it.',
+      'In a campaign you can ask the GM first: the GM gets OK and No buttons on your runner, and a no gives the money back.',
+      'The campaign page shows what changed since your last session: nuyen and karma, attributes and skills, Heat and damage, and what was bought, learned or lost. The GM sees the same on each runner.',
+    ],
+  },
+  {
+    id: 33,
+    date: '2026-11-30',
+    title: 'Job generator and quick NPCs',
+    items: [
+      'GMs: Generate in Jobs rolls up a whole job: kind, employer, Mr. Johnson, the meet, target, place, brief, objectives, a twist, and pay by the book’s guide (CRB p. 243). Roll any part again with the dice.',
+      'The job is saved hidden from the players, with the Johnson in the cast, so you can change it before you show it.',
+      'Quick NPC in the Cast: a name and street name, a look, a quirk and what they want, plus rough stats by Professional Rating, or a book stat block when your books are added.',
+    ],
+  },
+  {
     id: 32,
     date: '2026-11-17',
     title: 'Lifestyle and downtime',

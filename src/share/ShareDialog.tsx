@@ -67,7 +67,8 @@ function ShareDialog({ character, onClose }: { character: Character; onClose: ()
         {live && (
           <>
             <p className="mb-3 text-sm text-muted">
-              The GM sees your sheet live, read-only, while you play. Only you can change your character.
+              You play in a campaign with one runner at a time. The GM and your team see it live, read-only; only you
+              can change it.
             </p>
             {(campaigns ?? []).length > 0 && (
               <ul className="mb-4 grid gap-2">
@@ -107,7 +108,7 @@ function CampaignRow({ campaign, characterId }: { campaign: Campaign; characterI
               checked={shared}
               onChange={(e) => void setShared(campaign.id, characterId, e.target.checked)}
             />
-            Share this runner
+            Play this runner here
           </label>
         )}
       </div>
@@ -155,7 +156,7 @@ export function JoinForm({
   characterId?: string
   initialCode?: string
   initialPassword?: string
-  onJoined?: () => void
+  onJoined?: (campaignId: string) => void
   /** On the join page: choose which characters to share. */
   pickCharacters?: Character[]
 }) {
@@ -195,9 +196,9 @@ export function JoinForm({
     if (!found) return
     setBusy(true)
     try {
-      await joinCampaign(found, password.trim(), picked)
+      const campaign = await joinCampaign(found, password.trim(), picked)
       setJoined(true)
-      onJoined?.()
+      onJoined?.(campaign.id)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
@@ -207,8 +208,10 @@ export function JoinForm({
   if (joined && found) {
     return (
       <p className="flex items-center gap-2 rounded-lg border border-accent/50 bg-accent/10 p-3 text-sm">
-        <Check className="size-4 text-accent" /> Joined {found.name}. Your GM can see{' '}
-        {picked.length === 1 ? 'your runner' : `${picked.length} runners`} now.
+        <Check className="size-4 text-accent" /> Joined {found.name}.{' '}
+        <Link to={`/campaign/${found.roomId}`} className="text-accent hover:underline">
+          Open the campaign
+        </Link>
       </p>
     )
   }
@@ -262,15 +265,14 @@ export function JoinForm({
               </p>
             ) : (
               <div className="grid gap-1.5">
-                <div className="text-xs text-muted">Which runners should the GM see?</div>
+                <div className="text-xs text-muted">Which runner do you play here? One per campaign.</div>
                 {pickCharacters.map((c) => (
                   <label key={c.id} className="flex items-center gap-2 text-sm">
                     <input
-                      type="checkbox"
+                      type="radio"
+                      name="campaign-runner"
                       checked={picked.includes(c.id)}
-                      onChange={(e) =>
-                        setPicked(e.target.checked ? [...picked, c.id] : picked.filter((id) => id !== c.id))
-                      }
+                      onChange={() => setPicked([c.id])}
                     />
                     {c.name}
                   </label>

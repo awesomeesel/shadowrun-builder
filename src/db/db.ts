@@ -177,6 +177,25 @@ export interface MapBoard {
 }
 
 /** The sketch the GM of a joined campaign is showing, as last received. */
+/** The GM's session for the campaign tonight, as everyone in it sees it. */
+export interface LiveSession {
+  id: string
+  title: string
+  /** The job it's about, if the GM picked one. */
+  jobId?: string
+  jobTitle?: string
+  startedAt: string
+  /** Set when the GM ends it; players then end their own. */
+  endedAt: string | null
+}
+
+export interface SessionBoard {
+  /** Campaign room id. */
+  roomId: string
+  session: LiveSession | null
+  updatedAt: string
+}
+
 export interface SketchBoard {
   /** Campaign room id. */
   roomId: string
@@ -281,6 +300,7 @@ export const db = new Dexie('shadowrun-builder') as Dexie & {
   jobBoards: EntityTable<JobBoard, 'roomId'>
   mapBoards: EntityTable<MapBoard, 'roomId'>
   sketchBoards: EntityTable<SketchBoard, 'roomId'>
+  sessionBoards: EntityTable<SessionBoard, 'roomId'>
   syncState: EntityTable<SyncState, 'id'>
   deletedCharacters: EntityTable<DeletedCharacter, 'id'>
   encounters: EntityTable<Encounter, 'id'>
@@ -378,4 +398,7 @@ db.version(12).stores({
 // Version 13 keeps the sketch the GM shows players in joined campaigns.
 db.version(13).stores({
   sketchBoards: 'roomId',
+})
+db.version(14).stores({
+  sessionBoards: 'roomId',
 })

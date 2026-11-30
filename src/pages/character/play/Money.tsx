@@ -1,4 +1,4 @@
-import { Coins, Undo2 } from 'lucide-react'
+import { Coins, ShoppingCart, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { noAutofill } from '../../../components/noAutofill'
 import { Stat } from '../../../components/sheetParts'
@@ -6,12 +6,15 @@ import { NumberInput, Section } from '../../../components/ui'
 import { GearSchema, type Character } from '../../../model/character'
 import { addLedgerEntry, removeLedgerEntry, sessionEntries } from '../../../rules/sr6/play'
 import type { CharacterContext } from '../CharacterPage'
+import { OrdersList } from './Orders'
+import { ShopDialog } from './ShopDialog'
 
 /** Everyday costs at the table, as a starting note. */
 const PAY_FOR = ['Bribe', 'Taxi', 'Food and drink', 'Info from a contact', 'Medkit refill', 'Gear', 'Fixer’s cut']
 const QUICK_AMOUNTS = [50, 100, 500, 1000, 5000]
 
 export function MoneySection({ character, update }: CharacterContext) {
+  const [shopping, setShopping] = useState(false)
   const [amount, setAmount] = useState(0)
   const [note, setNote] = useState('')
   const [toGear, setToGear] = useState(false)
@@ -137,9 +140,17 @@ export function MoneySection({ character, update }: CharacterContext) {
           Record karma
         </button>
       </div>
+      <button className="btn mt-3 w-full" onClick={() => setShopping(true)}>
+        <ShoppingCart className="size-4" /> Shop for gear…{' '}
+        <span className="text-xs text-muted">Availability, contacts, licenses</span>
+      </button>
+      <div className="mt-3">
+        <OrdersList character={character} update={update} />
+      </div>
       <div className="mt-4">
         <LedgerList update={update} entries={sessionEntries(character)} title="This session" />
       </div>
+      {shopping && <ShopDialog character={character} update={update} onClose={() => setShopping(false)} />}
     </Section>
   )
 }
@@ -171,7 +182,10 @@ export function LedgerList({
               </span>
             )}
             {e.purchase ? (
-              <span className="text-xs text-muted" title="Bought in the Karma tab">
+              <span
+                className="text-xs text-muted"
+                title="Undo it where it was bought: the Karma tab, or cancel the order"
+              >
                 spent
               </span>
             ) : (

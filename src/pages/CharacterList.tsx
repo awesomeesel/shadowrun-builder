@@ -22,6 +22,7 @@ import { startBuild } from '../rules/sr6/build'
 import { computeDerived } from '../rules/sr6/derived'
 import { METATYPES } from '../rules/sr6/metatypes'
 import { QuickMakeDialog } from './QuickMakeDialog'
+import { CampaignList } from './campaign/CampaignList'
 import { ImportReportDialog } from './ImportReportDialog'
 import type { ImportReport } from '../model/importers/commlink'
 import { enrichFromCatalog } from '../books/enrich'
@@ -195,6 +196,8 @@ export function CharacterList() {
           </div>
         )}
 
+        {characters && <CampaignList characters={characters} />}
+
         {characters === undefined ? null : characters.length === 0 ? (
           <EmptyState
             onNew={handleNew}
@@ -256,6 +259,7 @@ function CharacterCard({
       : character.play.session
         ? 'In session'
         : `${character.sessions.length} ${character.sessions.length === 1 ? 'session' : 'sessions'}`
+  // A runner in session opens its campaign (through the old play address, which leads there).
   const target = character.mode === 'build' ? 'wizard' : character.play.session ? 'play' : ''
   return (
     <li className="card group relative flex flex-col overflow-hidden transition-colors hover:border-accent/40">

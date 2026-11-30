@@ -8,6 +8,7 @@ import { db, type Campaign, type InboxItem, type OutboxItem, type SharedSheet } 
 import { GearSchema, PlayStatusSchema, type Character } from '../model/character'
 import { computeDerived } from '../rules/sr6/derived'
 import { addLedgerEntry, applyDamage } from '../rules/sr6/play'
+import { gmDecision } from '../rules/sr6/shopping'
 import { statusLabel } from '../rules/sr6/statuses'
 import { campaignKey, getTransport, isFileSheet } from './campaigns'
 import { seal, unseal } from './crypto'
@@ -23,6 +24,8 @@ export type GmMessage =
   | { kind: 'loot'; items: string[]; nuyen: number; note: string }
   /** A map, a message, a picture: shown to the player, kept if they like. Never changes the sheet. */
   | { kind: 'handout'; title: string; text: string; image?: string; note: string }
+  /** The GM's answer to something the runner asked to buy. */
+  | { kind: 'order'; orderId: string; name: string; approved: boolean; note: string }
 
 interface MessagePayload {
   message: GmMessage
@@ -40,7 +43,7 @@ export function gmSends(campaign: Pick<Campaign, 'gmSends'>): { damage: boolean;
 
 /** Whether this kind of message is switched on for the campaign. */
 export function allowed(campaign: Pick<Campaign, 'gmSends'>, kind: GmMessage['kind']): boolean {
-  if (kind === 'handout') return true
+  if (kind === 'handout' || kind === 'order') return true
   const sends = gmSends(campaign)
   return kind === 'reward' || kind === 'loot' ? sends.rewards : sends.damage
 }
@@ -58,6 +61,8 @@ export function describeMessage(m: GmMessage): string {
       return [m.karma && `${m.karma} karma`, m.nuyen && `${m.nuyen.toLocaleString()}¥`].filter(Boolean).join(' and ')
     case 'handout':
       return `Handout: ${m.title || 'from the GM'}`
+    case 'order':
+      return `${m.approved ? 'OK to buy' : 'No to'} ${m.name}${m.note ? `: ${m.note}` : ''}`
     case 'loot': {
       const parts = [
         m.items.length && (m.items.length <= 2 ? m.items.join(', ') : `${m.items.length} items`),
@@ -95,6 +100,8 @@ export function applyMessage(character: Character, m: GmMessage, now = new Date(
     case 'handout':
       // Kept in its own table (see keepHandout), so pictures don't make the sheet heavy.
       return character
+    case 'order':
+      return gmDecision(character, m.orderId, m.approved, now)
     case 'loot': {
       const withGear = {
         ...character,

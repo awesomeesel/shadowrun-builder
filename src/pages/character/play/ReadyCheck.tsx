@@ -207,7 +207,7 @@ export function ReadyCheck({
       ))}
       <li className="mt-1 text-xs text-muted">
         Changed gear or spent karma since last time? Update it on the{' '}
-        <Link to="../edit" relative="path" className="text-accent hover:underline">
+        <Link to={`/character/${character.id}/edit`} className="text-accent hover:underline">
           Edit tab
         </Link>{' '}
         first.

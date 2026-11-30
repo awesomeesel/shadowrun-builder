@@ -239,6 +239,23 @@ describe('Commlink import', () => {
     })
   })
 
+  it('never fails on magic, Matrix or rigger sections in a shape it does not expect', () => {
+    const odd = {
+      ...structuredClone(sample),
+      spells: { notAList: true },
+      adeptPowers: ['Improved Reflexes 2', null, 7],
+      complexForms: [{ name: 42 }, {}],
+      drones: [{ name: 'Fly-Spy', speed: 'fast', pilot: 'three' }, 'Roto-drone'],
+      vehicles: null,
+      matrixItems: [{ name: 'Cyberdeck', attributes: 'broken' }, { type: 'CYBERDECK' }],
+    }
+    const { character, report: r } = fromCommlink(odd)
+    expect(character.spells).toEqual([])
+    expect(character.vehicles.map((v) => v.name)).toEqual(['Fly-Spy'])
+    expect(() => computeDerived(character)).not.toThrow()
+    expect(r.notes.some((n) => /untested format/.test(n))).toBe(true)
+  })
+
   it('maps metavariants to their base metatype', () => {
     const { character, report: r } = fromCommlink({ ...structuredClone(sample), metaType: 'Hobgoblin' })
     expect(character.metatype).toBe('ork')

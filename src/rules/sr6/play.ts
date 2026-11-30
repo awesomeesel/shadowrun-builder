@@ -8,6 +8,7 @@ import {
   type Weapon,
 } from '../../model/character'
 import { computeDerived } from './derived'
+import { takeSnapshot } from './changes'
 import { formatDays } from './format'
 
 /** Rounds a weapon holds, from its ammo text like "15(c)". 0 when it doesn't use ammo. */
@@ -17,7 +18,12 @@ export function ammoCapacity(weapon: Weapon): number {
 }
 
 /** Start a session: Edge refills to the character's rating and empty magazines are loaded. */
-export function startSession(character: Character, title: string, now = new Date()): Character {
+export function startSession(
+  character: Character,
+  title: string,
+  now = new Date(),
+  where: { campaignId?: string; gmSessionId?: string } = {},
+): Character {
   const ammo = { ...character.play.ammo }
   for (const weapon of character.weapons) {
     if (ammo[weapon.id] === undefined && ammoCapacity(weapon) > 0) ammo[weapon.id] = ammoCapacity(weapon)
@@ -32,6 +38,8 @@ export function startSession(character: Character, title: string, now = new Date
       session: {
         title,
         startedAt: now.toISOString(),
+        ...(where.campaignId ? { campaignId: where.campaignId } : {}),
+        ...(where.gmSessionId ? { gmSessionId: where.gmSessionId } : {}),
         notes: '',
         edgeStart: computeDerived(character).attributes.edge,
         rolls: [],
@@ -95,6 +103,8 @@ export function endSession(character: Character, options: EndSessionOptions, now
   const entries = sessionEntries(character)
   const record = SessionRecordSchema.parse({
     title: session.title,
+    campaignId: session.campaignId,
+    gmSessionId: session.gmSessionId,
     startedAt: session.startedAt,
     endedAt: now.toISOString(),
     nuyen: entries.reduce((sum, e) => sum + e.nuyen, 0),
@@ -108,7 +118,7 @@ export function endSession(character: Character, options: EndSessionOptions, now
     heat: options.heat ?? 0,
     reputation: options.reputation ?? 0,
   })
-  return {
+  const ended: Character = {
     ...character,
     heat: Math.max(0, character.heat + (options.heat ?? 0)),
     reputation: character.reputation + (options.reputation ?? 0),
@@ -118,9 +128,11 @@ export function endSession(character: Character, options: EndSessionOptions, now
       physical: options.clearPhysical ? 0 : character.damage.physical,
       overflow: options.clearPhysical ? 0 : character.damage.overflow,
     },
-    sessions: [...character.sessions, record],
     play: { ...character.play, session: null, combat: null },
   }
+  // Only the newest snapshot is needed, so older ones are dropped to keep the shared sheet small.
+  const older = character.sessions.map(({ snapshot: _old, ...rest }) => rest)
+  return { ...ended, sessions: [...older, { ...record, snapshot: takeSnapshot(ended) }] }
 }
 
 /** Most rolls a session keeps for its summary. */
@@ -443,3 +455,20 @@ export function spellDrain(drain: string, ampUp: number, area: number): number {
 
 /** Most Edge a character can gain in one combat round (p. 45). */
 export const MAX_EDGE_GAIN_PER_ROUND = 2
+
+/** The runner's sessions and downtime in this campaign. */
+export function campaignSessions(character: Character, campaignId: string): SessionRecord[] {
+  return character.sessions.filter((s) => s.campaignId === campaignId)
+}
+
+/**
+ * Sessions logged before campaigns kept their own logs belong to the campaign
+ * the runner plays in now. Nothing is lost: they just get the campaign's id.
+ */
+export function adoptOldSessions(character: Character, campaignId: string): Character {
+  if (!character.sessions.some((s) => !s.campaignId)) return character
+  return {
+    ...character,
+    sessions: character.sessions.map((s) => (s.campaignId ? s : { ...s, campaignId })),
+  }
+}

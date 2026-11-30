@@ -48,9 +48,12 @@ import type { CharacterContext } from '../pages/character/CharacterPage'
 import { BackupStatus } from './BackupStatus'
 import { EncounterList } from './EncounterList'
 import { SendDialog } from './SendDialog'
-import { cancelMessage, describeMessage, gmSends } from '../share/messages'
+import { cancelMessage, sendToRunner, describeMessage, gmSends } from '../share/messages'
 import { updateCampaign } from './store'
 import { CastSection } from './Cast'
+import { GmSessionCard } from './GmSession'
+import { changesSinceLastSession } from '../rules/sr6/changes'
+import { WhatChanged } from '../pages/character/play/WhatChanged'
 import { SampleEncounterDialog } from './SampleEncounter'
 import { PartyOverview } from './PartyOverview'
 import { GmAccessNotice } from './GmAccessNotice'
@@ -205,6 +208,7 @@ export function CampaignPage() {
       <BackupStatus />
       <div className="grid grid-cols-1 gap-8">
         <GmAccessNotice campaign={campaign} />
+        <GmSessionCard campaign={campaign} runners={runners} />
         {!campaign.joinHidden && (
           <JoinCard campaign={campaign} onHide={() => void updateCampaign(campaign.id, { joinHidden: true })} />
         )}
@@ -254,7 +258,7 @@ export function CampaignPage() {
           <SendSettings campaign={campaign} />
           {runners.length === 0 ? (
             <div className="card p-6 text-sm text-muted">
-              No runners yet. Players scan the QR code or open the link, then pick the characters to share.
+              No runners yet. Players scan the QR code or open the link, then pick the runner they play.
             </div>
           ) : (
             <ul className="grid gap-2">
@@ -459,6 +463,14 @@ function RunnerRow({ sheet, campaign }: { sheet: SharedSheet; campaign: Campaign
   )
   const sends = gmSends(campaign)
   const canSend = !isFileSheet(sheet) && (sends.damage || sends.rewards)
+  const since = changesSinceLastSession(c)
+  const changed = since
+    ? since.changes.money.length +
+      since.changes.standing.length +
+      since.changes.ratings.length +
+      since.changes.added.length +
+      since.changes.removed.length
+    : 0
   return (
     <li className="card flex flex-wrap items-center gap-3 p-3">
       <Portrait src={c.portrait} metatype={c.metatype} className="size-10" />
@@ -506,8 +518,74 @@ function RunnerRow({ sheet, campaign }: { sheet: SharedSheet; campaign: Campaign
         </button>
       </div>
       {waiting && waiting.length > 0 && <Waiting items={waiting} />}
+      {!isFileSheet(sheet) && <OrderRequests campaign={campaign} sheet={sheet} answered={waiting ?? []} />}
+      {changed > 0 && (
+        <details className="basis-full rounded-lg border border-line/60 bg-bg/30 px-2.5 py-1.5">
+          <summary className="cursor-pointer text-xs text-muted hover:text-fg">
+            {changed} {changed === 1 ? 'change' : 'changes'} since the last session
+          </summary>
+          <div className="mt-1.5">
+            <WhatChanged character={c} compact />
+          </div>
+        </details>
+      )}
       {sending && <SendDialog campaign={campaign} sheet={sheet} onClose={() => setSending(false)} />}
     </li>
+  )
+}
+
+/** Gear the runner asked to buy: the GM says yes or no. */
+function OrderRequests({
+  campaign,
+  sheet,
+  answered,
+}: {
+  campaign: Campaign
+  sheet: SharedSheet
+  /** Messages still waiting for the player; orders answered there are left out. */
+  answered: OutboxItem[]
+}) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const done = new Set(answered.flatMap((m) => (m.message.kind === 'order' ? [m.message.orderId] : [])))
+  const asking = (sheet.character.play.orders ?? []).filter((o) => o.status === 'asking-gm' && !done.has(o.id))
+  if (asking.length === 0) return null
+  const answer = async (orderId: string, name: string, approved: boolean) => {
+    const note = approved ? '' : (prompt(`Why not ${name}? (optional, the player sees it)`) ?? '')
+    setBusy(orderId)
+    try {
+      await sendToRunner(campaign, sheet, { kind: 'order', orderId, name, approved, note: note.trim() })
+    } catch (e) {
+      alert(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <div className="grid basis-full gap-1 rounded-lg border border-amber/40 bg-amber/5 px-2.5 py-1.5 text-xs">
+      <span className="text-amber">Wants to buy:</span>
+      {asking.map((o) => (
+        <div key={o.id} className="flex flex-wrap items-center gap-2">
+          <span className="min-w-0 flex-1" title={o.breakdown}>
+            <b>{o.name}</b> · Availability {o.availability}
+            {o.legality ? `(${o.legality})` : ''} · {o.via} · {o.cost.toLocaleString()}¥
+          </span>
+          <button
+            className="btn px-2 py-0.5 text-xs"
+            disabled={busy === o.id}
+            onClick={() => void answer(o.id, o.name, true)}
+          >
+            <Check className="size-3.5" /> OK
+          </button>
+          <button
+            className="btn px-2 py-0.5 text-xs text-danger"
+            disabled={busy === o.id}
+            onClick={() => void answer(o.id, o.name, false)}
+          >
+            <X className="size-3.5" /> No
+          </button>
+        </div>
+      ))}
+    </div>
   )
 }
 

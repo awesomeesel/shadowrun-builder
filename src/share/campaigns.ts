@@ -229,16 +229,20 @@ export async function joinCampaign(
   password: string,
   characterIds: string[],
 ): Promise<Campaign> {
+  // One runner per campaign: joining again with another runner takes the old one out.
+  const runner = characterIds.slice(0, 1)
+  const before = await db.campaigns.get(found.roomId)
+  if (before) for (const id of before.characterIds.filter((id) => !runner.includes(id))) await removeSheet(before, id)
   const existing = await db.campaigns.get(found.roomId)
   const campaign: Campaign = existing
-    ? { ...existing, characterIds: [...new Set([...existing.characterIds, ...characterIds])], closed: false }
+    ? { ...existing, characterIds: runner, closed: false }
     : {
         id: found.roomId,
         role: 'player',
         code: found.code,
         password,
         name: found.name,
-        characterIds,
+        characterIds: runner,
         pushed: {},
         joinedAt: new Date().toISOString(),
       }
@@ -247,12 +251,20 @@ export async function joinCampaign(
   return campaign
 }
 
-/** Player: share or stop sharing one character with a campaign already joined. */
+/** Player: play this runner in a campaign already joined (the only one there), or stop. */
 export async function setShared(campaignId: string, characterId: string, shared: boolean): Promise<void> {
   const campaign = await db.campaigns.get(campaignId)
   if (!campaign) return
   if (shared) {
-    await db.campaigns.update(campaignId, { characterIds: [...new Set([...campaign.characterIds, characterId])] })
+    // An "(other version)" copy is never shared, so it mustn't push the real runner out either.
+    const character = await db.characters.get(characterId)
+    if (character?.conflictOf) return
+    // One runner per campaign: the one playing there now steps out.
+    for (const other of campaign.characterIds.filter((id) => id !== characterId)) {
+      const current = await db.campaigns.get(campaignId)
+      if (current) await removeSheet(current, other)
+    }
+    await db.campaigns.update(campaignId, { characterIds: [characterId] })
     await syncCampaign(campaignId)
   } else {
     await removeSheet(campaign, characterId)

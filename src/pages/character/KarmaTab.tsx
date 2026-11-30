@@ -53,7 +53,8 @@ export function KarmaTab() {
     update(() => last.before)
   }
   const props = { character, purchase }
-  const spent = character.ledger.filter((e) => e.purchase)
+  // Karma spent here; gear-shop entries (nuyen only) are also marked as purchases.
+  const spent = character.ledger.filter((e) => e.purchase && e.karma !== 0)
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">

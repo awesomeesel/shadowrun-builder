@@ -1,4 +1,4 @@
-import { Briefcase, Check, Clock, EyeOff, Pencil, Plus, Swords, Trash2, X } from 'lucide-react'
+import { Briefcase, Check, Clock, EyeOff, Pencil, Plus, Sparkles, Swords, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
@@ -6,6 +6,7 @@ import { noAutofill, noAutofillField } from '../components/noAutofill'
 import { db, type Campaign, type CampaignJob } from '../db/db'
 import type { Encounter } from '../model/encounter'
 import { newEncounter } from '../rules/sr6/encounter'
+import { RunGeneratorDialog } from './generator/RunGenerator'
 import { isFinished, JOB_KINDS, JOB_STATUSES, newJob, putJob, sortJobs } from './jobRules'
 import { updateCampaign } from './store'
 
@@ -30,6 +31,7 @@ export function JobsSection({
   const jobs = sortJobs(campaign.jobs ?? [])
   const [editing, setEditing] = useState<CampaignJob | null>(null)
   const [showFinished, setShowFinished] = useState(false)
+  const [generating, setGenerating] = useState(false)
   const save = (job: CampaignJob) => {
     void updateCampaign(campaign.id, { jobs: putJob(campaign.jobs ?? [], job) })
     setEditing(null)
@@ -63,6 +65,9 @@ export function JobsSection({
           <Briefcase className="size-5 text-accent" /> Jobs
           <span className="text-xs font-normal text-muted">players in the campaign see them, never the twists</span>
         </h2>
+        <button className="btn text-sm" onClick={() => setGenerating(true)} title="Roll up a job with a Johnson">
+          <Sparkles className="size-4" /> Generate
+        </button>
         <button className="btn text-sm" onClick={() => setEditing(newJob())}>
           <Plus className="size-4" /> New job
         </button>
@@ -89,6 +94,18 @@ export function JobsSection({
             </div>
           )}
         </div>
+      )}
+      {generating && (
+        <RunGeneratorDialog
+          onClose={() => setGenerating(false)}
+          onUse={(job, johnson) => {
+            void updateCampaign(campaign.id, {
+              cast: [...(campaign.cast ?? []), johnson],
+              jobs: putJob(campaign.jobs ?? [], job),
+            })
+            setGenerating(false)
+          }}
+        />
       )}
       {editing && (
         <JobDialog

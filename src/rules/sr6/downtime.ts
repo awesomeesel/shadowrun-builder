@@ -17,6 +17,7 @@
 import { SessionRecordSchema, type Character, type Lifestyle } from '../../model/character'
 import { formatDays } from './format'
 import { addLedgerEntry } from './play'
+import { passOrderDays } from './shopping'
 
 export { formatDays }
 
@@ -141,6 +142,8 @@ export interface DowntimePlan {
   /** Favors bought, one a week: the contact and how it's paid. */
   favors: { contactId: string; pay: 'karma' | 'nuyen' }[]
   notes: string
+  /** The campaign it's logged under. */
+  campaignId?: string
 }
 
 export function emptyPlan(days = 7): DowntimePlan {
@@ -242,18 +245,22 @@ export function applyDowntime(character: Character, plan: DowntimePlan, now = ne
   const outcome = downtimeOutcome(character, plan)
   let c = character
   for (const line of outcome.lines) c = addLedgerEntry(c, line, now)
+  const delivered = passOrderDays(c, plan.days)
+  c = delivered.character
+  const arrived = delivered.arrived
   const contactId = plan.heatContact
   const favorCounts = new Map<string, number>()
   for (const f of plan.favors) favorCounts.set(f.contactId, (favorCounts.get(f.contactId) ?? 0) + 1)
   const record = SessionRecordSchema.parse({
     kind: 'downtime',
+    campaignId: plan.campaignId,
     title: `Downtime · ${formatDays(plan.days)}`,
     startedAt: now.toISOString(),
     endedAt: now.toISOString(),
     days: plan.days,
     nuyen: outcome.nuyen,
     karma: outcome.karma,
-    notes: plan.notes,
+    notes: [plan.notes.trim(), arrived.length ? `Arrived: ${arrived.join(', ')}.` : ''].filter(Boolean).join('\n'),
     entries: outcome.lines,
     damage: { physical: c.damage.physical, stun: c.damage.stun },
     heat: outcome.heat,

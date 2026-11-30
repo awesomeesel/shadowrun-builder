@@ -1,8 +1,10 @@
 import { RulesButton } from '../../components/RulesPanel'
 import { SyncNotice } from '../../components/SyncNotice'
 import { ConflictCopy } from './ConflictCopy'
-import { ArrowLeft, Dices, Download, ListChecks, Pencil, ScrollText, TrendingUp, Wand2 } from 'lucide-react'
+import { ArrowLeft, Download, Radio, ListChecks, Pencil, ScrollText, TrendingUp, Wand2 } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
+import { db } from '../../db/db'
 import { Link, NavLink, Outlet, useParams } from 'react-router'
 import { Portrait } from '../../components/art'
 import { GmInbox } from '../../share/GmInbox'
@@ -26,6 +28,8 @@ export interface CharacterContext {
 export function CharacterPage() {
   const { id = '' } = useParams()
   const { character, update, saveState, flush } = useCharacterDraft(id)
+  // The campaign this runner plays in, for the tab that leads there.
+  const campaigns = useLiveQuery(() => db.campaigns.filter((c) => c.role === 'player' && !c.closed).toArray())
   const header = useRef<HTMLElement>(null)
   const loaded = !!character
 
@@ -57,6 +61,7 @@ export function CharacterPage() {
       isActive ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-fg'
     }`
   const inSession = !!character.play.session
+  const playingIn = campaigns?.find((c) => c.characterIds.includes(character.id))
 
   return (
     <div>
@@ -101,13 +106,13 @@ export function CharacterPage() {
           <NavLink to="" end className={tab}>
             <ScrollText className="size-4" /> Sheet
           </NavLink>
-          {character.mode !== 'build' && (
-            <NavLink to="play" className={tab}>
-              <Dices className="size-4" /> Play
+          {character.mode !== 'build' && playingIn && (
+            <Link to={`/campaign/${playingIn.id}`} className={tab({ isActive: false })} title="Play in the campaign">
+              <Radio className="size-4" /> {playingIn.name}
               {inSession && (
                 <span className="size-2 animate-pulse rounded-full bg-accent" aria-label="Session running" />
               )}
-            </NavLink>
+            </Link>
           )}
           {character.mode !== 'build' && (
             <NavLink to="karma" className={tab} title="Spend karma between runs">

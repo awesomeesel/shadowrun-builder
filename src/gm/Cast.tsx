@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Pencil, Plus, Search, Trash2, UserRound, X } from 'lucide-react'
+import { Pencil, Plus, Search, Sparkles, Trash2, UserRound, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { entrySummary } from '../books/toCharacter'
 import { castStatsSummary } from './castStats'
+import { QuickNpcDialog } from './generator/QuickNpc'
 import { noAutofill, noAutofillField } from '../components/noAutofill'
 import { db, type Campaign, type CastMember } from '../db/db'
 import type { NpcEntry } from '../rules/sr6/npc'
@@ -21,6 +22,7 @@ const ATTITUDES: { id: CastMember['attitude']; label: string; one: string; tone:
 export function CastSection({ campaign }: { campaign: Campaign }) {
   const cast = campaign.cast ?? []
   const [editing, setEditing] = useState<CastMember | null>(null)
+  const [quick, setQuick] = useState(false)
   const save = (member: CastMember) => {
     const next = cast.some((m) => m.id === member.id)
       ? cast.map((m) => (m.id === member.id ? member : m))
@@ -48,6 +50,9 @@ export function CastSection({ campaign }: { campaign: Campaign }) {
           <UserRound className="size-5 text-accent" /> Cast
           <span className="text-xs font-normal text-muted">recurring people; players never see this</span>
         </h2>
+        <button className="btn text-sm" onClick={() => setQuick(true)} title="Make someone up on the spot">
+          <Sparkles className="size-4" /> Quick NPC
+        </button>
         <button className="btn text-sm" onClick={() => setEditing(blank())}>
           <Plus className="size-4" /> Add someone
         </button>
@@ -99,6 +104,15 @@ export function CastSection({ campaign }: { campaign: Campaign }) {
             )
           })}
         </div>
+      )}
+      {quick && (
+        <QuickNpcDialog
+          onClose={() => setQuick(false)}
+          onAdd={(member) => {
+            void updateCampaign(campaign.id, { cast: [...cast, member] })
+            setQuick(false)
+          }}
+        />
       )}
       {editing && <CastDialog member={editing} onSave={save} onClose={() => setEditing(null)} />}
     </section>

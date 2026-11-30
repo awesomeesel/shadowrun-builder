@@ -26,7 +26,13 @@ const KIND_LABELS: Record<EntryKind, string> = {
 
 const MAX_RESULTS = 150
 
-export type AddItem = <L extends TargetList>(list: L, item: Character[L][number]) => void
+/** Adds the picked item; the book entry and chosen rating come along for callers that need them (the shop). */
+export type AddItem = <L extends TargetList>(
+  list: L,
+  item: Character[L][number],
+  entry?: CatalogEntry,
+  rating?: number,
+) => void
 
 /** Button that opens the catalog picker for the given kinds of items. */
 export function AddFromBooks({ kinds, onAdd, label }: { kinds: EntryKind[]; onAdd: AddItem; label?: string }) {
@@ -142,7 +148,7 @@ export function CatalogPicker({
                   onToggle={() => setSelected(selected === entry.id ? null : entry.id)}
                   onAdd={(rating, grade) => {
                     const { list, item } = toCharacterItem(entry, bookById.get(entry.bookId), { rating, grade })
-                    onAdd(list, item)
+                    onAdd(list, item, entry, rating)
                     setAdded((a) => [...a, entry.id])
                     setSelected(null)
                   }}

@@ -1,3 +1,4 @@
+import type { LiveSession } from '../../db/db'
 import type { Character } from '../../model/character'
 import { ATTRIBUTE_IDS, ATTRIBUTE_LABELS, type AttributeId } from '../../rules/sr6/attributes'
 import { combinePool, pairFormula, skillFormula, type FirstPart } from '../../rules/sr6/combine'
@@ -14,9 +15,9 @@ import {
   Plus,
   ShieldAlert,
   Sparkles,
+  ShoppingCart,
 } from 'lucide-react'
 import { useState } from 'react'
-import { useOutletContext } from 'react-router'
 import { keepDriveSignedIn } from '../../cloud/cloud'
 import { RollResult } from '../../components/Dice'
 import { noAutofill, noAutofillField } from '../../components/noAutofill'
@@ -32,6 +33,7 @@ import {
   recordRoll,
   rollPool,
   startCombat,
+  campaignSessions,
   startSession,
   sustainPenalty,
   type EdgeBoost,
@@ -48,6 +50,10 @@ import { PlayerJobs } from './play/PlayerJobs'
 import { CompanionsSection } from './play/CompanionsSection'
 import { DamageDialog } from './play/DamageDialog'
 import { DowntimeDialog } from './play/DowntimeDialog'
+import { OrdersList } from './play/Orders'
+import { ShopDialog } from './play/ShopDialog'
+import { WhatChanged } from './play/WhatChanged'
+import { changesSinceLastSession } from '../../rules/sr6/changes'
 import { EndSessionDialog } from './play/EndSessionDialog'
 import { HealDialog } from './play/HealDialog'
 import { MatrixPlay } from './play/MatrixPlay'
@@ -68,69 +74,136 @@ import { PLAY_HELP, SKILL_HELP } from '../../rules/sr6/help'
 /** Edge can never be above 7 (p. 45). */
 const MAX_EDGE = 7
 
-/** The at-the-table view: damage, Edge, combat, attacks, dice and money, wrapped in a session. */
-export function PlayTab() {
-  const { character, update } = useOutletContext<CharacterContext>()
+/** Where play happens: the campaign the runner plays in, and the GM's session there tonight. */
+export interface PlayPlace {
+  campaignId: string
+  /** The GM's session, while it runs. */
+  live: LiveSession | null
+}
+
+/**
+ * The at-the-table view: damage, Edge, combat, attacks, dice and money, wrapped
+ * in a session. Lives on the campaign page.
+ */
+export function PlayArea({ character, update, place }: CharacterContext & { place: PlayPlace }) {
   const [downtime, setDowntime] = useState(false)
   return (
     <>
       {character.play.session ? (
-        <ActiveSession character={character} update={update} onDowntime={() => setDowntime(true)} />
+        <ActiveSession character={character} update={update} onDowntime={() => setDowntime(true)} place={place} />
       ) : (
-        <NoSession character={character} update={update} onDowntime={() => setDowntime(true)} />
+        <NoSession character={character} update={update} onDowntime={() => setDowntime(true)} place={place} />
       )}
-      {downtime && <DowntimeDialog character={character} update={update} onClose={() => setDowntime(false)} />}
+      {downtime && (
+        <DowntimeDialog
+          character={character}
+          update={update}
+          campaignId={place.campaignId}
+          onClose={() => setDowntime(false)}
+        />
+      )}
     </>
   )
 }
 
-function NoSession({ character, update, onDowntime }: CharacterContext & { onDowntime: () => void }) {
-  const [title, setTitle] = useState(`Session ${character.sessions.length + 1}`)
+function NoSession({
+  character,
+  update,
+  onDowntime,
+  place,
+}: CharacterContext & { onDowntime: () => void; place: PlayPlace }) {
+  const played = campaignSessions(character, place.campaignId).filter((r) => r.kind === 'session').length
+  const [title, setTitle] = useState(`Session ${played + 1}`)
+  const live = place.live
   const [healing, setHealing] = useState(false)
+  const [shopping, setShopping] = useState(false)
   return (
     <div className="grid gap-4">
       <section className="card relative overflow-hidden p-6">
         <div className="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full bg-neon/15 blur-3xl" />
         <h2 className="font-display text-2xl">Ready for a run?</h2>
         <p className="mt-1 mb-4 max-w-xl text-sm text-muted">
-          Start a session when you sit down to play. You get a play screen for damage, Edge, combat, attacks, dice and
-          money. When you end the session, a summary goes into the log below.
+          {live
+            ? `The GM has started “${live.title}”. Join it to get the play screen for damage, Edge, combat, attacks, dice and money.`
+            : 'Join the GM’s session when it starts, or start one yourself. You get a play screen for damage, Edge, combat, attacks, dice and money; when it ends, a summary goes into the campaign’s log.'}
         </p>
         <ReadyCheck character={character} update={update} onHeal={() => setHealing(true)} onDowntime={onDowntime} />
         {character.play.statuses.length > 0 && <StatusList character={character} update={update} />}
+        {character.play.orders.length > 0 && (
+          <div className="mt-4">
+            <OrdersList character={character} update={update} />
+          </div>
+        )}
         <div className="mt-5 flex flex-wrap gap-2">
-          <input
-            {...noAutofill}
-            className="input min-w-0 flex-1 py-2 sm:max-w-xs"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            aria-label="Session name"
-          />
-          <button
-            className="btn btn-primary px-4 py-2"
-            onClick={() => {
-              keepDriveSignedIn()
-              update((c) => startSession(c, title.trim()))
-            }}
-          >
-            <Play className="size-4" /> Start session
-          </button>
+          {live ? (
+            <button
+              className="btn btn-primary px-4 py-2"
+              onClick={() => {
+                keepDriveSignedIn()
+                update((c) =>
+                  startSession(c, live.title, new Date(), { campaignId: place.campaignId, gmSessionId: live.id }),
+                )
+              }}
+            >
+              <Play className="size-4" /> Join “{live.title}”
+            </button>
+          ) : (
+            <>
+              <input
+                {...noAutofill}
+                className="input min-w-0 flex-1 py-2 sm:max-w-xs"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-label="Session name"
+              />
+              <button
+                className="btn btn-primary px-4 py-2"
+                onClick={() => {
+                  keepDriveSignedIn()
+                  update((c) => startSession(c, title.trim(), new Date(), { campaignId: place.campaignId }))
+                }}
+                title="Start on your own; the GM can start one for everyone from their screen"
+              >
+                <Play className="size-4" /> Start session
+              </button>
+            </>
+          )}
           <button className="btn px-4 py-2" onClick={onDowntime} title="Time between runs: rent, Heat, side work">
             <CalendarClock className="size-4" /> Downtime…
           </button>
+          <button
+            className="btn px-4 py-2"
+            onClick={() => setShopping(true)}
+            title="Buy gear: shops, the Matrix, contacts"
+          >
+            <ShoppingCart className="size-4" /> Shop…
+          </button>
         </div>
       </section>
-      <SessionLog character={character} update={update} />
+      {changesSinceLastSession(character) && (
+        <section className="card p-4">
+          <WhatChanged character={character} />
+        </section>
+      )}
+      <SessionLog character={character} update={update} campaignId={place.campaignId} />
       <LedgerList update={update} entries={character.ledger} title="All money & karma changes" />
       {healing && <HealDialog character={character} update={update} initial="rest" onClose={() => setHealing(false)} />}
+      {shopping && <ShopDialog character={character} update={update} onClose={() => setShopping(false)} />}
     </div>
   )
 }
 
-function ActiveSession({ character, update, onDowntime }: CharacterContext & { onDowntime: () => void }) {
+function ActiveSession({
+  character,
+  update,
+  onDowntime,
+  place,
+}: CharacterContext & { onDowntime: () => void; place: PlayPlace }) {
   const derived = computeDerived(character)
   const wounds = derived.woundModifier
   const session = character.play.session!
+  // The GM ended the session this one joined (or started another one).
+  const gmEnded = !!session.gmSessionId && (!place.live || place.live.id !== session.gmSessionId)
   const [roll, setRoll] = useState<{ quick: QuickPool; result: Roll; bonus?: number } | null>(null)
   const [ending, setEnding] = useState(false)
   const [hurt, setHurt] = useState(false)
@@ -315,6 +388,9 @@ function ActiveSession({ character, update, onDowntime }: CharacterContext & { o
         <div className="mr-auto min-w-0">
           <div className="truncate font-display text-lg">{session.title || 'Session'}</div>
           <div className="text-xs text-muted">Started {new Date(session.startedAt).toLocaleString()}</div>
+          {gmEnded && (
+            <div className="text-xs text-amber">The GM has ended the session: end yours when you’re ready.</div>
+          )}
         </div>
         <button className="btn" onClick={() => setEnding(true)}>
           <Flag className="size-4" /> End session

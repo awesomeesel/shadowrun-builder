@@ -179,3 +179,30 @@ describe('sending to players', () => {
     stop()
   })
 })
+
+describe('order answers from the GM', () => {
+  it('delivers on OK and refunds on no', async () => {
+    const { CharacterSchema, GearSchema } = await import('../model/character')
+    const { placeOrder } = await import('../rules/sr6/shopping')
+    const asked = placeOrder(CharacterSchema.parse({ nuyen: 1000 }), {
+      name: 'Medkit',
+      list: 'gear',
+      item: GearSchema.parse({ name: 'Medkit' }),
+      cost: 500,
+      availability: 2,
+      legality: '',
+      via: 'Shop / Matrix',
+      daysLeft: 0,
+      status: 'asking-gm',
+      breakdown: '',
+    })
+    const orderId = asked.play.orders[0].id
+    const yes = applyMessage(asked, { kind: 'order', orderId, name: 'Medkit', approved: true, note: '' })
+    expect(yes.gear.map((g) => g.name)).toEqual(['Medkit'])
+    const no = applyMessage(asked, { kind: 'order', orderId, name: 'Medkit', approved: false, note: 'Too hot' })
+    expect(no.nuyen).toBe(1000)
+    expect(describeMessage({ kind: 'order', orderId, name: 'Medkit', approved: false, note: 'Too hot' })).toBe(
+      'No to Medkit: Too hot',
+    )
+  })
+})

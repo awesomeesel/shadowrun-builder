@@ -34,7 +34,12 @@ const signed = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${M
  * runner does with it (lowering Heat, Reputation, side work, favors), with
  * healing and training a click away. Applied all at once and logged.
  */
-export function DowntimeDialog({ character, update, onClose }: CharacterContext & { onClose: () => void }) {
+export function DowntimeDialog({
+  character,
+  update,
+  onClose,
+  campaignId,
+}: CharacterContext & { onClose: () => void; campaignId?: string }) {
   const [plan, setPlan] = useState<DowntimePlan>(() => emptyPlan(7))
   const [healing, setHealing] = useState(false)
   const set = (change: Partial<DowntimePlan>) => setPlan((p) => ({ ...p, ...change }))
@@ -52,7 +57,7 @@ export function DowntimeDialog({ character, update, onClose }: CharacterContext 
   }, [onClose, healing])
 
   const done = () => {
-    update((c) => applyDowntime(c, plan))
+    update((c) => applyDowntime(c, { ...plan, campaignId }))
     onClose()
   }
 

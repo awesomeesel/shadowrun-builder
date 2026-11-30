@@ -6,6 +6,7 @@ import { watchInbox, watchOutbox } from './messages'
 import { playerJobs, publishJobs, watchJobs } from './jobBoard'
 import { mapPayloads, publishMap, watchMap, type MapPayload } from './mapBoard'
 import { watchSketch } from './sketchBoard'
+import { watchSession } from './sessionBoard'
 import { EncounterSchema } from '../model/encounter'
 
 /** GM access already checked this visit, per campaign and whether it had a GM key. */
@@ -24,7 +25,8 @@ const RETRY_MS = 60_000
 
 /**
  * Runs in the background on every page: sends players' shared characters when
- * they change, and keeps the GM's copies of their campaigns' sheets live.
+ * they change, and keeps live copies of the campaigns' sheets (the GM's
+ * runners, a player's teammates), boards and messages.
  */
 export function ShareSync() {
   const campaigns = useLiveQuery(() => db.campaigns.toArray())
@@ -71,7 +73,7 @@ export function ShareSync() {
       for (const campaign of list) {
         if (!campaign) continue
         const onError = (error: string) => void db.campaigns.update(campaign.id, { error })
-        stops.push(watchCampaign(campaign, onError), watchOutbox(campaign))
+        stops.push(watchCampaign(campaign, onError), watchOutbox(campaign), watchSession(campaign))
       }
     })
     return () => {
@@ -154,7 +156,7 @@ export function ShareSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapKey])
 
-  // Player side: the GM's job list for each joined campaign.
+  // Player side: the GM's jobs, map, sketch and session, and the team, for each joined campaign.
   const joinedKey = (campaigns ?? [])
     .filter((c) => c.role === 'player' && !c.closed)
     .map((c) => c.id)
@@ -166,7 +168,15 @@ export function ShareSync() {
     void db.campaigns.bulkGet(joinedKey.split('|')).then((list) => {
       if (cancelled) return
       for (const campaign of list)
-        if (campaign) stops.push(watchJobs(campaign), watchMap(campaign), watchSketch(campaign))
+        if (campaign)
+          stops.push(
+            watchJobs(campaign),
+            watchMap(campaign),
+            watchSketch(campaign),
+            watchSession(campaign),
+            // Teammates' sheets, for the campaign page's team view.
+            watchCampaign(campaign),
+          )
     })
     return () => {
       cancelled = true
