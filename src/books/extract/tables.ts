@@ -21,11 +21,42 @@ const NAME_FRAGMENT_GAP = 7
 const HEADER_WORD = /^[A-Z][A-Z0-9 /&().,-]*$/
 const PRICE_HEADER = /^(COST|AVAIL|AVAILABILITY)\b/
 
+const isHeaderRun = (items: PdfItem[]) =>
+  items.length >= 3 &&
+  items.every((i) => HEADER_WORD.test(i[3].trim())) &&
+  items.some((i) => PRICE_HEADER.test(i[3].trim()))
+
+/**
+ * The table header in a line: a run of upper-case labels including a cost or
+ * availability column. A table often sits beside a column of body text whose
+ * line lands at the same height ("GEAR AVAIL COST torchlight extending…"), so
+ * the run stops at the first word that isn't a label; `left` and `right` say
+ * where the neighbouring text starts, so the table's rows stop there too.
+ */
+export function tableHeader(line: Line): { header: Line; left: number; right: number } | null {
+  if (isHeaderRun(line.items)) return { header: line, left: -Infinity, right: Infinity }
+  const sorted = [...line.items].sort((a, b) => a[0] - b[0])
+  let start = 0
+  for (let i = 0; i <= sorted.length; i++) {
+    if (i < sorted.length && HEADER_WORD.test(sorted[i][3].trim())) continue
+    const run = sorted.slice(start, i)
+    if (isHeaderRun(run)) {
+      const before = sorted[start - 1]
+      const after = sorted[i]
+      return {
+        header: makeLine(run),
+        left: before ? before[0] + before[4] + 2 : -Infinity,
+        right: after ? after[0] - 2 : Infinity,
+      }
+    }
+    start = i + 1
+  }
+  return null
+}
+
 /** A gear table header: several upper-case labels including a cost or availability column. */
 export function isTableHeader(line: Line): boolean {
-  if (line.items.length < 3) return false
-  const words = line.items.map((i) => i[3].trim())
-  return words.every((w) => HEADER_WORD.test(w)) && words.some((w) => PRICE_HEADER.test(w))
+  return tableHeader(line) !== null
 }
 
 /** Header labels split over lines, like "HAND (ON/" above and "OFF ROAD)" below the main header row. */
@@ -93,18 +124,23 @@ export function extractTables(page: PageLayout, pageNumber: number): ExtractedEn
   const entries: ExtractedEntry[] = []
 
   for (let h = 0; h < lines.length; h++) {
-    const header = lines[h]
-    if (!isTableHeader(header)) continue
+    const found = tableHeader(lines[h])
+    if (!found) continue
+    const header = found.header
     const columns = mergeStackedHeaders(header, lines[h - 1], lines[h + 1])
     // Single-vehicle stat blocks are read by vehicleBlocks below.
     if (/^HAND/.test(columns[0].header)) continue
     const firstRow = isStackedHeader(lines[h + 1], header) ? h + 2 : h + 1
-    const left = columns[0].x - 40
-    const right = columns[columns.length - 1].x + 120
+    // Not into a column of text beside the table.
+    const left = Math.max(columns[0].x - 40, found.left)
+    const right = Math.min(columns[columns.length - 1].x + 120, found.right)
 
     // A short line just above the header names the section, e.g. "light pistols".
     const above = lines[h - 1] && isStackedHeader(lines[h - 1], header) ? lines[h - 2] : lines[h - 1]
-    const section = above && above.y - header.y < 16 && isSectionLabel(above.text) ? above.text : ''
+    // Only the label's own words, not a line of text beside the table.
+    const label = above?.items.filter((it) => it[0] >= found.left && it[0] <= found.right) ?? []
+    const labelText = label.length ? makeLine(label).text : ''
+    const section = above && above.y - header.y < 18 && isSectionLabel(labelText) ? labelText : ''
     const category = titleCase(section || columns[0].header)
 
     const rows: Row[] = []

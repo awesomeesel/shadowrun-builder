@@ -47,8 +47,12 @@ export function atRating(value: Scaled | null, rating: number): number {
 
 /** Convert book typesetting quirks (ligature splits, odd spaces) into clean names. */
 export function cleanName(text: string): string {
-  return text
-    .replace(/\s+/g, ' ')
-    .replace(/\s*\[.*$/, '')
-    .trim()
+  return (
+    text
+      .replace(/\s+/g, ' ')
+      // A name wrapped after a slash: "Magnesium torch/ flare".
+      .replace(/(\w)\/ (?=\w)/g, '$1/')
+      .replace(/\s*\[.*$/, '')
+      .trim()
+  )
 }

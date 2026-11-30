@@ -310,3 +310,41 @@ describe('books laid out differently', () => {
     ])
   })
 })
+
+describe('tables beside a column of text', () => {
+  it('reads a table whose header shares a line with body text in the next column', async () => {
+    const { extractTables } = await import('./tables')
+    const page = {
+      width: 612,
+      items: [
+        [99, 706.5, 13, 'surviv', 45],
+        [144.4, 706.5, 13, 'al gear', 40],
+        [127.1, 689.9, 9, 'GEAR', 25],
+        [196.4, 689.9, 9, 'AVAIL', 28],
+        [267.1, 689.9, 9, 'COST', 25],
+        [330.7, 689.9, 11, 'torchlight extending out to 20 meters. Hitting', 230],
+        [105.2, 679.2, 9, 'Chemsuit (rating 1–6)', 90],
+        [203.2, 679.2, 9, '4', 5],
+        [255.5, 679.2, 9, 'Rating x 150¥', 50],
+        [330.7, 679.2, 11, 'someone with the end causes 3P Fire damage.', 230],
+        [109.9, 668.6, 9, 'Gecko tape gloves', 70],
+        [203.4, 668.6, 9, '3', 5],
+        [267.6, 668.6, 9, '250¥', 22],
+        [330.7, 668.6, 11, 'meters into the air, illuminating an area the size of', 230],
+        // Name on two lines, the numbers centred between them, as the book sets it.
+        [109.3, 659.1, 9, 'Magnesium torch/', 70],
+        [203.4, 654.6, 9, '1', 5],
+        [267.6, 654.6, 9, '5¥', 12],
+        [128.8, 650.1, 9, 'flare', 20],
+      ] as [number, number, number, string, number][],
+    }
+    const entries = extractTables(page, 281)
+    expect(entries.map((e) => e.name)).toEqual(['Chemsuit', 'Gecko tape gloves', 'Magnesium torch/flare'])
+    expect(entries[1]).toMatchObject({
+      kind: 'gear',
+      category: 'Survival gear',
+      availability: '3',
+      cost: { base: 250 },
+    })
+  })
+})

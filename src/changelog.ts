@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 39,
+    date: '2026-11-30',
+    title: 'More gear read from your books',
+    items: [
+      'Tables printed beside a column of text are read now. That adds the Core Rulebook’s survival gear (gecko tape gloves, climbing and diving gear, gas mask, hazmat suit…), optical devices, sensors and industrial chemicals, and dozens of items from Body Shop, Firing Squad, Smooth Operations and Double Clutch.',
+      'Your books are re-read from what’s already stored the next time you open the app; no need to add them again.',
+    ],
+  },
+  {
     id: 38,
     date: '2026-11-30',
     title: 'Buying without waiting for the GM, and flipping through handouts',
