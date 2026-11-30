@@ -10,6 +10,7 @@ import {
 import { METATYPES, attributeMaximum } from './metatypes'
 import { computeDerived } from './derived'
 import { SKILLS_BY_ID, aptitudeSkillIds } from './skills'
+import { naturalMaximum } from './limits'
 import { AUGMENTATION_GRADES, SPECIAL_CREATION_RULES } from './special'
 
 const POINT_ATTRIBUTES: readonly AttributeId[] = [...PHYSICAL_ATTRIBUTES, ...MENTAL_ATTRIBUTES]
@@ -154,7 +155,7 @@ export function evaluateBuild(character: Character): BuildEvaluation | null {
       if (alloc.adjustment > 0 || alloc.karma > 0) error(`${label} needs a matching magic/resonance type.`)
       continue
     }
-    const max = attributeMaximum(character.metatype, attribute)
+    const max = naturalMaximum(character, attribute)
     if (value > max) error(`${label} ${value} is above the ${METATYPES[character.metatype].name} maximum of ${max}.`)
     if (value === max && attribute !== 'magic' && attribute !== 'resonance') atMax.push(label)
   }

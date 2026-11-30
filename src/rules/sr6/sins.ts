@@ -9,7 +9,12 @@ import type { Character, License, Sin } from '../../model/character'
 export const SIN_STATUSES: { id: Sin['status']; label: string; tone: string; hint: string }[] = [
   { id: 'clean', label: 'Clean', tone: 'text-accent', hint: 'Nobody is looking for it' },
   { id: 'flagged', label: 'Flagged', tone: 'text-amber', hint: 'Wanted or under watch: using it is a risk' },
-  { id: 'burned', label: 'Burned', tone: 'text-danger', hint: 'Marked criminal; sets off alerts when used (CRB p. 236)' },
+  {
+    id: 'burned',
+    label: 'Burned',
+    tone: 'text-danger',
+    hint: 'Marked criminal; sets off alerts when used (CRB p. 236)',
+  },
 ]
 
 /** Heat at which the lowest-rated SIN burns (CRB p. 236). */
@@ -29,16 +34,12 @@ export function licenseUsable(character: Character, license: License): boolean {
 
 /** The lowest-rated SIN that isn't burned yet (real SINs, rating 0, aren't fake IDs and are left alone). */
 export function sinToBurn(character: Character): Sin | undefined {
-  return [...character.sins]
-    .filter((s) => s.status !== 'burned' && s.rating > 0)
-    .sort((a, b) => a.rating - b.rating)[0]
+  return [...character.sins].filter((s) => s.status !== 'burned' && s.rating > 0).sort((a, b) => a.rating - b.rating)[0]
 }
 
 export function setSin(character: Character, id: string, change: Partial<Sin>): Character {
   return {
     ...character,
-    sins: character.sins.map((s) =>
-      s.id === id ? { ...s, ...change } : change.inUse ? { ...s, inUse: false } : s,
-    ),
+    sins: character.sins.map((s) => (s.id === id ? { ...s, ...change } : change.inUse ? { ...s, inUse: false } : s)),
   }
 }

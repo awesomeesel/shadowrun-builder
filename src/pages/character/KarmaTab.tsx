@@ -24,14 +24,8 @@ import {
   type Purchase,
 } from '../../rules/sr6/advancement'
 import { ATTRIBUTE_IDS, ATTRIBUTE_LABELS } from '../../rules/sr6/attributes'
-import {
-  MATRIX_UPGRADE,
-  availableAbilities,
-  gradeCost,
-  gradeEffects,
-  upgradeableAttributes,
-} from '../../rules/sr6/initiation'
-import { attributeMaximum } from '../../rules/sr6/metatypes'
+import { MATRIX_UPGRADE, availableAbilities, gradeCost, upgradeableAttributes } from '../../rules/sr6/initiation'
+import { naturalMaximum } from '../../rules/sr6/limits'
 import { SKILLS, SKILLS_BY_ID } from '../../rules/sr6/skills'
 import type { CharacterContext } from './CharacterPage'
 
@@ -130,12 +124,7 @@ function AttributesShop(props: ShopProps) {
       <ul className="grid gap-1 text-sm">
         {shown.map((a) => {
           const p = raiseAttribute(character, a)
-          const max =
-            a === 'magic'
-              ? gradeEffects(character).maxMagic
-              : a === 'resonance'
-                ? gradeEffects(character).maxResonance
-                : attributeMaximum(character.metatype, a)
+          const max = naturalMaximum(character, a)
           return (
             <li key={a} className="flex items-center gap-2 border-t border-line/50 py-1 first:border-0">
               <span className="flex-1">{ATTRIBUTE_LABELS[a].name}</span>

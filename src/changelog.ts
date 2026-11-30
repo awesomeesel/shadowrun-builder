@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 43,
+    date: '2026-11-30',
+    title: 'Attribute maximums that follow the rules',
+    items: [
+      'Exceptional Attribute now raises that attribute’s maximum by 1 (to at most 10, CRB p. 71), and initiation and submersion raise Magic and Resonance above 6. Attributes raised that way are no longer marked red, and the karma shop lets you buy up to the new maximum.',
+      'An attribute above its maximum says why on the Edit tab. Put the attribute in the quality’s name, like “Exceptional Attribute (Agility)”.',
+    ],
+  },
+  {
     id: 42,
     date: '2026-11-30',
     title: 'SINs at the table',

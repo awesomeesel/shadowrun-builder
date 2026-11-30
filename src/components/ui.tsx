@@ -32,11 +32,12 @@ export function Section({
   )
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
       <span className="mb-1 block text-xs text-muted">{label}</span>
       {children}
+      {hint && <span className="mt-0.5 block text-[11px] text-danger">{hint}</span>}
     </label>
   )
 }

@@ -14,8 +14,8 @@ import {
   type Quality,
 } from '../../model/character'
 import { ATTRIBUTE_LABELS, type AttributeId } from './attributes'
-import { gradeCost, gradeEffects } from './initiation'
-import { attributeMaximum } from './metatypes'
+import { gradeCost } from './initiation'
+import { exceptionalAttributes, naturalMaximum } from './limits'
 import { addLedgerEntry } from './play'
 import { SKILLS_BY_ID, aptitudeSkillIds } from './skills'
 
@@ -68,14 +68,8 @@ export function raiseAttribute(character: Character, attribute: AttributeId): Pu
   const next = current + 1
   const name = ATTRIBUTE_LABELS[attribute].name
   const special = attribute === 'magic' || attribute === 'resonance'
-  const effects = gradeEffects(character)
-  // Initiation and submersion raise the limit of 6 by the grade.
-  const max =
-    attribute === 'magic'
-      ? effects.maxMagic
-      : attribute === 'resonance'
-        ? effects.maxResonance
-        : attributeMaximum(character.metatype, attribute)
+  // Metatype maximum, raised by Exceptional Attribute, initiation or submersion.
+  const max = naturalMaximum(character, attribute)
   return {
     label: `${name} ${current} → ${next}`,
     cost: ADVANCEMENT.karmaPerRank * next,
@@ -84,7 +78,11 @@ export function raiseAttribute(character: Character, attribute: AttributeId): Pu
       special && current === 0
         ? `You don't have ${name}.`
         : next > max
-          ? `${name} is at its maximum (${max}).`
+          ? `${name} is at its maximum (${max}).${
+              !special && attribute !== 'edge' && !exceptionalAttributes(character).includes(attribute)
+                ? ' The Exceptional Attribute quality (CRB p. 71) raises it by 1.'
+                : ''
+            }`
           : undefined,
     apply: (c) => ({ ...c, attributes: { ...c.attributes, [attribute]: next } }),
   }

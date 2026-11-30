@@ -1,5 +1,6 @@
 import { BarChart3, Coins, NotebookPen, SlidersHorizontal, Target, UserRound } from 'lucide-react'
 import { MentionField } from '../../notes/MentionField'
+import { maximumReason, naturalMaximum, unnamedExceptional } from '../../rules/sr6/limits'
 import { BonusEditor } from '../../components/BonusEditor'
 import { computeDerived, explainDerived, formatParts } from '../../rules/sr6/derived'
 import { noAutofill, noAutofillField } from '../../components/noAutofill'
@@ -15,7 +16,7 @@ import {
   SPECIAL_ATTRIBUTES,
   type AttributeId,
 } from '../../rules/sr6/attributes'
-import { METATYPE_IDS, METATYPES, attributeMaximum } from '../../rules/sr6/metatypes'
+import { METATYPE_IDS, METATYPES } from '../../rules/sr6/metatypes'
 import { SKILLS, SKILLS_BY_ID } from '../../rules/sr6/skills'
 import type { CharacterContext, Update } from './CharacterPage'
 import {
@@ -176,10 +177,14 @@ export function BasicsSection({
 function AttributesSection({ character, update }: { character: Character; update: Update }) {
   const group = (ids: readonly AttributeId[]) =>
     ids.map((attribute) => {
-      const max = attributeMaximum(character.metatype, attribute)
+      const max = naturalMaximum(character, attribute)
       const value = character.attributes[attribute]
       return (
-        <Field key={attribute} label={`${ATTRIBUTE_LABELS[attribute].name} (max ${max})`}>
+        <Field
+          key={attribute}
+          label={`${ATTRIBUTE_LABELS[attribute].name} (max ${max})`}
+          hint={value > max ? `Above the ${maximumReason(character, attribute)} of ${max}` : undefined}
+        >
           <NumberInput
             value={value}
             min={0}
@@ -192,6 +197,12 @@ function AttributesSection({ character, update }: { character: Character; update
 
   return (
     <Section title="Attributes" icon={<BarChart3 className="size-4" />}>
+      {unnamedExceptional(character) > 0 && (
+        <p className="mb-3 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-amber">
+          Which attribute is your Exceptional Attribute for? Put it in the quality’s name, like “Exceptional Attribute
+          (Agility)”, and that attribute’s maximum goes up by 1 (CRB p. 71).
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {group(PHYSICAL_ATTRIBUTES)}
         {group(MENTAL_ATTRIBUTES)}

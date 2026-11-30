@@ -31,6 +31,7 @@ import {
   type PriorityLevel,
 } from '../../rules/sr6/creation'
 import { METATYPE_IDS, METATYPES, attributeMaximum } from '../../rules/sr6/metatypes'
+import { naturalMaximum } from '../../rules/sr6/limits'
 import { SKILLS, SKILLS_BY_ID } from '../../rules/sr6/skills'
 import type { CharacterContext } from './CharacterPage'
 import { makeUpdateBuild, type UpdateBuild } from './updateBuild'
@@ -328,7 +329,7 @@ export function AttributesSection({
 
   const evaluation = evaluateBuild(character)
   const isMaxed = (a: AttributeId) =>
-    a !== 'magic' && a !== 'resonance' && buildAttributeValue(build, a) >= attributeMaximum(character.metatype, a)
+    a !== 'magic' && a !== 'resonance' && buildAttributeValue(build, a) >= naturalMaximum(character, a)
   const tooManyMaxed = rows.filter(isMaxed).length > CREATION_RULES.maxAttributesAtMax
   const left = (budget: Budget | undefined) => (budget ? `${budget.remaining} left` : '')
 
@@ -358,7 +359,7 @@ export function AttributesSection({
             const alloc = build.attributes[attribute]
             const label = ATTRIBUTE_LABELS[attribute]
             const value = buildAttributeValue(build, attribute)
-            const max = attributeMaximum(character.metatype, attribute)
+            const max = naturalMaximum(character, attribute)
             const takesPoints =
               (PHYSICAL_ATTRIBUTES as readonly string[]).includes(attribute) ||
               (MENTAL_ATTRIBUTES as readonly string[]).includes(attribute)
