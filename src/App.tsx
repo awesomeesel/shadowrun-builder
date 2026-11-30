@@ -11,6 +11,7 @@ import { RulesPage } from './gm/RulesPage'
 import { BookViewer } from './pages/BookViewer'
 import { CharacterList } from './pages/CharacterList'
 import { Library } from './pages/Library'
+import { StorePage } from './store/StorePage'
 import { BuildTab } from './pages/character/BuildTab'
 import { CharacterPage } from './pages/character/CharacterPage'
 import { EditTab } from './pages/character/EditTab'
@@ -24,6 +25,7 @@ import { WizardTab } from './pages/character/WizardTab'
 const router = createHashRouter([
   { path: '/', element: <CharacterList /> },
   { path: '/library', element: <Library /> },
+  { path: '/store', element: <StorePage /> },
   { path: '/book/:bookId', element: <BookViewer /> },
   { path: '/gm', element: <GmHome /> },
   { path: '/gm/:id', element: <EncounterPage /> },

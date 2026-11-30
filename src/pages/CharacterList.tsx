@@ -1,6 +1,19 @@
 import { openRules, RULES_SHORTCUT } from '../components/rulesStore'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Copy, Download, FileInput, Library, Scale, Swords, Trash2, UserPlus, Wand2, Zap } from 'lucide-react'
+import {
+  BookOpen,
+  Copy,
+  Download,
+  FileInput,
+  Library,
+  Scale,
+  Store,
+  Swords,
+  Trash2,
+  UserPlus,
+  Wand2,
+  Zap,
+} from 'lucide-react'
 import { Logo, Portrait, Skyline } from '../components/art'
 import { CloudButton } from '../components/CloudSync'
 import { showWhatsNew } from '../changelog'
@@ -147,6 +160,9 @@ export function CharacterList() {
             <button className="btn" onClick={openRules} title={`Search the rules (${RULES_SHORTCUT})`}>
               <Scale className="size-4" /> <span className="hidden sm:inline">Rules</span>
             </button>
+            <Link to="/store" className="btn" title="Browse gear from your books and buy it">
+              <Store className="size-4" /> <span className="hidden sm:inline">Store</span>
+            </Link>
             <Link to="/library" className="btn">
               <Library className="size-4" /> <span className="hidden sm:inline">Library</span>
             </Link>

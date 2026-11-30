@@ -5,6 +5,7 @@ import { combinePool, pairFormula, skillFormula, type FirstPart } from '../../ru
 import { SKILLS, SKILLS_BY_ID } from '../../rules/sr6/skills'
 import { HandoutsSection } from '../../share/Handouts'
 import {
+  ArrowLeftRight,
   CalendarClock,
   Dices,
   Flag,
@@ -16,8 +17,10 @@ import {
   ShieldAlert,
   Sparkles,
   ShoppingCart,
+  Store,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { keepDriveSignedIn } from '../../cloud/cloud'
 import { RollResult } from '../../components/Dice'
 import { noAutofill, noAutofillField } from '../../components/noAutofill'
@@ -50,6 +53,7 @@ import { PlayerJobs } from './play/PlayerJobs'
 import { CompanionsSection } from './play/CompanionsSection'
 import { DamageDialog } from './play/DamageDialog'
 import { DowntimeDialog } from './play/DowntimeDialog'
+import { KarmaSwapDialog } from './play/KarmaSwap'
 import { OrdersList } from './play/Orders'
 import { ShopDialog } from './play/ShopDialog'
 import { WhatChanged } from './play/WhatChanged'
@@ -117,6 +121,7 @@ function NoSession({
   const live = place.live
   const [healing, setHealing] = useState(false)
   const [shopping, setShopping] = useState(false)
+  const [swapping, setSwapping] = useState(false)
   return (
     <div className="grid gap-4">
       <section className="card relative overflow-hidden p-6">
@@ -178,6 +183,16 @@ function NoSession({
           >
             <ShoppingCart className="size-4" /> Shop…
           </button>
+          <Link to={`/store?runner=${character.id}`} className="btn px-4 py-2" title="Browse gear from your books">
+            <Store className="size-4" /> Store
+          </Link>
+          <button
+            className="btn px-4 py-2"
+            onClick={() => setSwapping(true)}
+            title="Swap karma for nuyen, or nuyen for karma"
+          >
+            <ArrowLeftRight className="size-4" /> Karma ↔ ¥
+          </button>
         </div>
       </section>
       {changesSinceLastSession(character) && (
@@ -189,6 +204,7 @@ function NoSession({
       <LedgerList update={update} entries={character.ledger} title="All money & karma changes" />
       {healing && <HealDialog character={character} update={update} initial="rest" onClose={() => setHealing(false)} />}
       {shopping && <ShopDialog character={character} update={update} onClose={() => setShopping(false)} />}
+      {swapping && <KarmaSwapDialog character={character} update={update} onClose={() => setSwapping(false)} />}
     </div>
   )
 }

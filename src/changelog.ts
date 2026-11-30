@@ -11,6 +11,25 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 37,
+    date: '2026-11-30',
+    title: 'Swap karma and nuyen',
+    items: [
+      'A Karma ↔ ¥ button in Nuyen & karma and on the campaign page: swap karma for nuyen or nuyen for karma, at 2,000¥ a karma (SWC p. 153) unless your GM set another rate. It goes in the log and can be undone.',
+      'GMs: set the campaign’s rate next to what you may send players; it reaches everyone’s campaign page.',
+    ],
+  },
+  {
+    id: 36,
+    date: '2026-11-30',
+    title: 'A store to browse',
+    items: [
+      'A Store on the front page (and next to Shop in your campaign): everything to buy in your books, as cards with price and Availability, by kind, section, legality, Availability and what your runner can afford.',
+      'Pictures from your own books where the book shows the item with its name, like the guns in the Core Rulebook; everything else gets a tile for its kind. The pictures are found and kept on your device only.',
+      'Open an item for its stats, rating and grade, and a link to the book page; Buy opens the shop for your runner with it filled in.',
+    ],
+  },
+  {
     id: 35,
     date: '2026-11-30',
     title: 'Play in your campaign',

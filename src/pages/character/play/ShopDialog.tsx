@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { CatalogPicker } from '../../../components/CatalogPicker'
 import { noAutofill } from '../../../components/noAutofill'
 import { NumberInput } from '../../../components/ui'
-import { db } from '../../../db/db'
+import { db, type CatalogEntry } from '../../../db/db'
 import { GearSchema } from '../../../model/character'
 import { recordRoll } from '../../../rules/sr6/play'
 import {
@@ -35,6 +35,23 @@ interface Picked {
 
 type Source = 'store' | 'contact'
 
+/** An item picked from the books, ready to buy. */
+export interface ShopPick {
+  list: string
+  item: Record<string, unknown>
+  entry?: CatalogEntry
+  rating: number
+}
+
+/** What the dialog needs from a pick: name, price, and the Availability the book prints. */
+function fromPick(p: ShopPick): { picked: Picked; availability: Availability | null } {
+  const printed = p.entry && 'availability' in p.entry ? p.entry.availability : ''
+  return {
+    picked: { name: String(p.item.name ?? ''), list: p.list, item: p.item, cost: Number(p.item.cost ?? 0), printed },
+    availability: parseAvailability(printed, p.rating),
+  }
+}
+
 const yen = (n: number) => `${n.toLocaleString()}¥`
 
 /**
@@ -42,13 +59,23 @@ const yen = (n: number) => `${n.toLocaleString()}¥`
  * licensed, with delivery time), or through a contact (Connection, Heat and
  * Loyalty, a finder's fee, maybe a rush). Optionally the GM says yes first.
  */
-export function ShopDialog({ character, update, onClose }: CharacterContext & { onClose: () => void }) {
+export function ShopDialog({
+  character,
+  update,
+  onClose,
+  initial,
+}: CharacterContext & {
+  /** Called with true after a purchase, false (or nothing) when cancelled. */
+  onClose: (bought?: boolean) => void
+  initial?: ShopPick
+}) {
+  const start = initial ? fromPick(initial) : null
   const [picking, setPicking] = useState(false)
-  const [picked, setPicked] = useState<Picked | null>(null)
-  const [name, setName] = useState('')
-  const [unitCost, setUnitCost] = useState(0)
+  const [picked, setPicked] = useState<Picked | null>(start?.picked ?? null)
+  const [name, setName] = useState(start?.picked.name ?? '')
+  const [unitCost, setUnitCost] = useState(start?.picked.cost ?? 0)
   const [quantity, setQuantity] = useState(1)
-  const [availability, setAvailability] = useState<Availability>({ rating: 2, legality: '' })
+  const [availability, setAvailability] = useState<Availability>(start?.availability ?? { rating: 2, legality: '' })
   const [source, setSource] = useState<Source>('store')
   const [licenseId, setLicenseId] = useState('')
   const [expedite, setExpedite] = useState(0)
@@ -131,7 +158,7 @@ export function ShopDialog({ character, update, onClose }: CharacterContext & { 
         breakdown: quote.lines.map((l) => `${l.label} ${yen(l.amount)}`).join(' · '),
       }),
     )
-    onClose()
+    onClose(true)
   }
 
   return (
@@ -139,10 +166,10 @@ export function ShopDialog({ character, update, onClose }: CharacterContext & { 
       <PlayDialog
         title="Shop"
         icon={<ShoppingCart className="size-5 text-accent" />}
-        onClose={onClose}
+        onClose={() => onClose(false)}
         footer={
           <>
-            <button className="btn" onClick={onClose}>
+            <button className="btn" onClick={() => onClose(false)}>
               Cancel
             </button>
             <button className="btn btn-primary" onClick={buy} disabled={!canBuy}>
@@ -441,18 +468,13 @@ export function ShopDialog({ character, update, onClose }: CharacterContext & { 
           kinds={['weapon', 'armor', 'gear', 'augmentation', 'matrixDevice', 'vehicle']}
           onClose={() => setPicking(false)}
           onAdd={(list, item, entry, rating) => {
-            const record = item as unknown as Record<string, unknown>
-            const printed = entry && 'availability' in entry ? entry.availability : ''
-            choose(
-              {
-                name: String(record.name ?? ''),
-                list,
-                item: record,
-                cost: Number(record.cost ?? 0),
-                printed,
-              },
-              parseAvailability(printed, rating ?? 0),
-            )
+            const { picked: p, availability: a } = fromPick({
+              list,
+              item: item as unknown as Record<string, unknown>,
+              entry,
+              rating: rating ?? 0,
+            })
+            choose(p, a)
             setPicking(false)
           }}
         />

@@ -50,6 +50,7 @@ const CAMPAIGN_FIELDS = [
   'jobs',
   'sketch',
   'gmSecret',
+  'karmaRate',
 ] as const
 
 const campaignUpdatedAt = (c: Campaign) => c.updatedAt ?? c.joinedAt

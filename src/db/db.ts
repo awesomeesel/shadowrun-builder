@@ -114,6 +114,11 @@ export interface Campaign {
   gmAccess?: 'ok' | 'no-key' | 'refused'
   /** What the GM may send to players' sheets; both on unless switched off. */
   gmSends?: { damage: boolean; rewards: boolean }
+  /**
+   * Nuyen per karma when runners swap one for the other (SWC p. 153 uses 2,000).
+   * Set by the GM; on a player's device, the GM's rate as last received.
+   */
+  karmaRate?: number
 }
 
 /** A message from the GM waiting for the player to accept or decline it. */
@@ -177,6 +182,22 @@ export interface MapBoard {
 }
 
 /** The sketch the GM of a joined campaign is showing, as last received. */
+/**
+ * A picture in one of the user's books with its caption, for the store. Found
+ * and cropped on this device from the user's own PDF; never leaves it.
+ */
+export interface BookPicture {
+  /** `${bookId}|${page}|${index}`, or `${bookId}|done|${version}` once a book has been looked through. */
+  id: string
+  bookId: string
+  page: number
+  /** PDF-space box (y grows upwards). */
+  box: [x0: number, y0: number, x1: number, y1: number]
+  caption: string
+  /** The cropped picture as a data URL, once drawn. */
+  thumb?: string
+}
+
 /** The GM's session for the campaign tonight, as everyone in it sees it. */
 export interface LiveSession {
   id: string
@@ -301,6 +322,7 @@ export const db = new Dexie('shadowrun-builder') as Dexie & {
   mapBoards: EntityTable<MapBoard, 'roomId'>
   sketchBoards: EntityTable<SketchBoard, 'roomId'>
   sessionBoards: EntityTable<SessionBoard, 'roomId'>
+  bookPictures: EntityTable<BookPicture, 'id'>
   syncState: EntityTable<SyncState, 'id'>
   deletedCharacters: EntityTable<DeletedCharacter, 'id'>
   encounters: EntityTable<Encounter, 'id'>
@@ -401,4 +423,7 @@ db.version(13).stores({
 })
 db.version(14).stores({
   sessionBoards: 'roomId',
+})
+db.version(15).stores({
+  bookPictures: 'id, bookId',
 })

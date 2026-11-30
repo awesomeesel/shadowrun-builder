@@ -53,8 +53,9 @@ export async function deleteBook(id: string) {
   closeBook(id)
   await db.transaction(
     'rw',
-    [db.books, db.bookFiles, db.bookText, db.bookPages, db.catalog, db.bookSections],
+    [db.books, db.bookFiles, db.bookText, db.bookPages, db.catalog, db.bookSections, db.bookPictures],
     async () => {
+      await db.bookPictures.where('bookId').equals(id).delete()
       await db.books.delete(id)
       await db.bookFiles.delete(id)
       await db.bookText.where('bookId').equals(id).delete()

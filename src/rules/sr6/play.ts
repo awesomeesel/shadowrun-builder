@@ -472,3 +472,31 @@ export function adoptOldSessions(character: Character, campaignId: string): Char
     sessions: character.sessions.map((s) => (s.campaignId ? s : { ...s, campaignId })),
   }
 }
+
+/** Nuyen per karma when swapping one for the other, as in Working for the Man / the People (SWC p. 153). */
+export const DEFAULT_KARMA_RATE = 2_000
+
+/**
+ * Swap karma for nuyen or nuyen for karma at a rate, as one entry in the log
+ * (so Undo reverses both). Karma bought this way counts as earned.
+ */
+export function convertKarma(
+  character: Character,
+  direction: 'toNuyen' | 'toKarma',
+  karma: number,
+  rate = DEFAULT_KARMA_RATE,
+  now = new Date(),
+): Character {
+  const k = Math.max(0, Math.floor(karma))
+  if (!k || rate <= 0) return character
+  const nuyen = k * rate
+  if (direction === 'toNuyen' && k > character.karma.available) return character
+  if (direction === 'toKarma' && nuyen > character.nuyen) return character
+  return addLedgerEntry(
+    character,
+    direction === 'toNuyen'
+      ? { karma: -k, nuyen, note: `Swapped ${k} karma for ${nuyen.toLocaleString()}¥` }
+      : { karma: k, nuyen: -nuyen, note: `Swapped ${nuyen.toLocaleString()}¥ for ${k} karma` },
+    now,
+  )
+}

@@ -7,6 +7,7 @@ import { playerJobs, publishJobs, watchJobs } from './jobBoard'
 import { mapPayloads, publishMap, watchMap, type MapPayload } from './mapBoard'
 import { watchSketch } from './sketchBoard'
 import { watchSession } from './sessionBoard'
+import { campaignSettings, publishSettings, watchSettings } from './settingsBoard'
 import { EncounterSchema } from '../model/encounter'
 
 /** GM access already checked this visit, per campaign and whether it had a GM key. */
@@ -14,6 +15,8 @@ const checkedAccess = new Set<string>()
 
 /** The job list last published per campaign on this device, so unchanged lists aren't sent again. */
 const published = new Map<string, string>()
+/** The same for the campaign's rules. */
+const publishedSettings = new Map<string, string>()
 /** The same for the battle map. */
 const publishedMaps = new Map<string, string>()
 /** Campaigns that showed a map during this visit, so hiding it is noticed. */
@@ -119,6 +122,27 @@ export function ShareSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobsKey])
 
+  // GM side: publish each campaign's rules (the karma rate) when they change.
+  const settingsKey = JSON.stringify(
+    (campaigns ?? []).filter((c) => c.role === 'gm' && !c.closed).map((c) => [c.id, campaignSettings(c)]),
+  )
+  useEffect(() => {
+    if (!isSharingConfigured()) return
+    const timer = setTimeout(() => {
+      for (const [id, settings] of JSON.parse(settingsKey) as [string, ReturnType<typeof campaignSettings>][]) {
+        const text = JSON.stringify(settings)
+        if (publishedSettings.get(id) === text) continue
+        const campaign = campaigns?.find((c) => c.id === id)
+        if (!campaign) continue
+        publishedSettings.set(id, text)
+        publishSettings(campaign, settings).catch(() => publishedSettings.delete(id))
+      }
+    }, 1500)
+    return () => clearTimeout(timer)
+    // campaigns is read for the latest copy; settingsKey decides when to run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsKey])
+
   // GM side: publish the battle map each campaign shows its players, or take it down.
   const mapEncounters = useLiveQuery(async () =>
     (await db.encounters.toArray()).filter((e) => e.campaignId && (e.map?.shown || mapShownBefore.has(e.campaignId))),
@@ -174,6 +198,7 @@ export function ShareSync() {
             watchMap(campaign),
             watchSketch(campaign),
             watchSession(campaign),
+            watchSettings(campaign),
             // Teammates' sheets, for the campaign page's team view.
             watchCampaign(campaign),
           )

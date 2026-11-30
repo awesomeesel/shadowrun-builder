@@ -52,6 +52,7 @@ import { cancelMessage, sendToRunner, describeMessage, gmSends } from '../share/
 import { updateCampaign } from './store'
 import { CastSection } from './Cast'
 import { GmSessionCard } from './GmSession'
+import { campaignSettings } from '../share/settingsBoard'
 import { changesSinceLastSession } from '../rules/sr6/changes'
 import { WhatChanged } from '../pages/character/play/WhatChanged'
 import { SampleEncounterDialog } from './SampleEncounter'
@@ -627,6 +628,27 @@ function SendSettings({ campaign }: { campaign: Campaign }) {
       <label className="flex items-center gap-1.5">
         <input type="checkbox" checked={sends.rewards} onChange={(e) => set({ rewards: e.target.checked })} />
         karma and nuyen
+      </label>
+      <label
+        className="flex items-center gap-1.5"
+        title="What runners get (or pay) per karma when they swap karma and nuyen. Working for the Man / the People uses 2,000 (SWC p. 153)."
+      >
+        Karma ↔ nuyen:
+        <input
+          {...noAutofill}
+          type="number"
+          min={100}
+          step={100}
+          inputMode="numeric"
+          className="input w-24 px-2 py-0.5 text-xs"
+          value={campaignSettings(campaign).karmaRate}
+          onChange={(e) => {
+            const rate = Math.max(0, parseInt(e.target.value, 10) || 0)
+            if (rate > 0) void updateCampaign(campaign.id, { karmaRate: rate })
+          }}
+          aria-label="Nuyen per karma"
+        />
+        ¥ per karma
       </label>
     </div>
   )

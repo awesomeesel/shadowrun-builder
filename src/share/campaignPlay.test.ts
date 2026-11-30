@@ -103,3 +103,26 @@ describe('campaign logs', () => {
     expect(campaignSessions(c, 'room-1').map((s) => s.kind)).toEqual(['session', 'session', 'downtime'])
   })
 })
+
+describe('campaign rules', () => {
+  it('sends the GM’s karma rate to the players', async () => {
+    const { publishSettings, watchSettings, campaignSettings } = await import('./settingsBoard')
+    const server = memoryServer()
+    await Promise.all([db.characters.clear(), db.campaigns.clear()])
+    setTransport(server.client('gm'))
+    const campaign = await createCampaign('Seattle Nights', '')
+    expect(campaignSettings(campaign).karmaRate).toBe(2000)
+    await publishSettings({ ...campaign, karmaRate: 3000 })
+
+    setTransport(server.client('player'))
+    await db.campaigns.clear()
+    const found = await lookupCampaign(campaign.code, '')
+    if (!found.ok) throw new Error('not found')
+    const runner = await addCharacter({ ...createCharacter(), name: 'Sly' })
+    const joined = await joinCampaign(found, '', [runner.id])
+    const stop = watchSettings(joined)
+    await until(async () => (await db.campaigns.get(campaign.id))?.karmaRate === 3000)
+    await expect(publishSettings(joined)).rejects.toThrow(/permission/)
+    stop()
+  })
+})

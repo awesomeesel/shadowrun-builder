@@ -1,4 +1,5 @@
-import { Coins, ShoppingCart, Undo2 } from 'lucide-react'
+import { ArrowLeftRight, Coins, ShoppingCart, Store, Undo2 } from 'lucide-react'
+import { Link } from 'react-router'
 import { useState } from 'react'
 import { noAutofill } from '../../../components/noAutofill'
 import { Stat } from '../../../components/sheetParts'
@@ -6,6 +7,7 @@ import { NumberInput, Section } from '../../../components/ui'
 import { GearSchema, type Character } from '../../../model/character'
 import { addLedgerEntry, removeLedgerEntry, sessionEntries } from '../../../rules/sr6/play'
 import type { CharacterContext } from '../CharacterPage'
+import { KarmaSwapDialog } from './KarmaSwap'
 import { OrdersList } from './Orders'
 import { ShopDialog } from './ShopDialog'
 
@@ -15,6 +17,7 @@ const QUICK_AMOUNTS = [50, 100, 500, 1000, 5000]
 
 export function MoneySection({ character, update }: CharacterContext) {
   const [shopping, setShopping] = useState(false)
+  const [swapping, setSwapping] = useState(false)
   const [amount, setAmount] = useState(0)
   const [note, setNote] = useState('')
   const [toGear, setToGear] = useState(false)
@@ -139,11 +142,19 @@ export function MoneySection({ character, update }: CharacterContext) {
         <button className="btn" onClick={recordKarma} disabled={!karma}>
           Record karma
         </button>
+        <button className="btn" onClick={() => setSwapping(true)} title="Swap karma for nuyen, or nuyen for karma">
+          <ArrowLeftRight className="size-4" /> Karma ↔ ¥
+        </button>
       </div>
-      <button className="btn mt-3 w-full" onClick={() => setShopping(true)}>
-        <ShoppingCart className="size-4" /> Shop for gear…{' '}
-        <span className="text-xs text-muted">Availability, contacts, licenses</span>
-      </button>
+      <div className="mt-3 flex gap-2">
+        <button className="btn flex-1" onClick={() => setShopping(true)}>
+          <ShoppingCart className="size-4" /> Shop for gear…{' '}
+          <span className="text-xs text-muted">Availability, contacts, licenses</span>
+        </button>
+        <Link to={`/store?runner=${character.id}`} className="btn" title="Browse gear from your books">
+          <Store className="size-4" /> Store
+        </Link>
+      </div>
       <div className="mt-3">
         <OrdersList character={character} update={update} />
       </div>
@@ -151,6 +162,7 @@ export function MoneySection({ character, update }: CharacterContext) {
         <LedgerList update={update} entries={sessionEntries(character)} title="This session" />
       </div>
       {shopping && <ShopDialog character={character} update={update} onClose={() => setShopping(false)} />}
+      {swapping && <KarmaSwapDialog character={character} update={update} onClose={() => setSwapping(false)} />}
     </Section>
   )
 }
