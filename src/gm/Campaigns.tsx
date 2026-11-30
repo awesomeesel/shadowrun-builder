@@ -48,7 +48,7 @@ import type { CharacterContext } from '../pages/character/CharacterPage'
 import { BackupStatus } from './BackupStatus'
 import { EncounterList } from './EncounterList'
 import { SendDialog } from './SendDialog'
-import { cancelMessage, sendToRunner, describeMessage, gmSends } from '../share/messages'
+import { cancelMessage, describeMessage, gmSends } from '../share/messages'
 import { updateCampaign } from './store'
 import { CastSection } from './Cast'
 import { GmSessionCard } from './GmSession'
@@ -519,7 +519,6 @@ function RunnerRow({ sheet, campaign }: { sheet: SharedSheet; campaign: Campaign
         </button>
       </div>
       {waiting && waiting.length > 0 && <Waiting items={waiting} />}
-      {!isFileSheet(sheet) && <OrderRequests campaign={campaign} sheet={sheet} answered={waiting ?? []} />}
       {changed > 0 && (
         <details className="basis-full rounded-lg border border-line/60 bg-bg/30 px-2.5 py-1.5">
           <summary className="cursor-pointer text-xs text-muted hover:text-fg">
@@ -532,61 +531,6 @@ function RunnerRow({ sheet, campaign }: { sheet: SharedSheet; campaign: Campaign
       )}
       {sending && <SendDialog campaign={campaign} sheet={sheet} onClose={() => setSending(false)} />}
     </li>
-  )
-}
-
-/** Gear the runner asked to buy: the GM says yes or no. */
-function OrderRequests({
-  campaign,
-  sheet,
-  answered,
-}: {
-  campaign: Campaign
-  sheet: SharedSheet
-  /** Messages still waiting for the player; orders answered there are left out. */
-  answered: OutboxItem[]
-}) {
-  const [busy, setBusy] = useState<string | null>(null)
-  const done = new Set(answered.flatMap((m) => (m.message.kind === 'order' ? [m.message.orderId] : [])))
-  const asking = (sheet.character.play.orders ?? []).filter((o) => o.status === 'asking-gm' && !done.has(o.id))
-  if (asking.length === 0) return null
-  const answer = async (orderId: string, name: string, approved: boolean) => {
-    const note = approved ? '' : (prompt(`Why not ${name}? (optional, the player sees it)`) ?? '')
-    setBusy(orderId)
-    try {
-      await sendToRunner(campaign, sheet, { kind: 'order', orderId, name, approved, note: note.trim() })
-    } catch (e) {
-      alert(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(null)
-    }
-  }
-  return (
-    <div className="grid basis-full gap-1 rounded-lg border border-amber/40 bg-amber/5 px-2.5 py-1.5 text-xs">
-      <span className="text-amber">Wants to buy:</span>
-      {asking.map((o) => (
-        <div key={o.id} className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1" title={o.breakdown}>
-            <b>{o.name}</b> · Availability {o.availability}
-            {o.legality ? `(${o.legality})` : ''} · {o.via} · {o.cost.toLocaleString()}¥
-          </span>
-          <button
-            className="btn px-2 py-0.5 text-xs"
-            disabled={busy === o.id}
-            onClick={() => void answer(o.id, o.name, true)}
-          >
-            <Check className="size-3.5" /> OK
-          </button>
-          <button
-            className="btn px-2 py-0.5 text-xs text-danger"
-            disabled={busy === o.id}
-            onClick={() => void answer(o.id, o.name, false)}
-          >
-            <X className="size-3.5" /> No
-          </button>
-        </div>
-      ))}
-    </div>
   )
 }
 

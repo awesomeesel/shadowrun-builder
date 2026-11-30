@@ -135,6 +135,13 @@ describe('orders', () => {
     expect(gmDecision(later, later.play.orders[0].id, true).play.orders[0].status).toBe('ordered')
   })
 
+  it('treats orders left waiting for the GM (no longer asked) as on their way', () => {
+    const stuck = placeOrder(runner(), { ...order, status: 'asking-gm', daysLeft: 2 })
+    const { character, arrived } = passOrderDays(stuck, 2)
+    expect(arrived).toEqual(['Medkit'])
+    expect(character.gear.map((g) => g.name)).toEqual(['Medkit'])
+  })
+
   it('arrives as downtime passes', () => {
     const weapon = WeaponSchema.parse({ name: 'Ares Predator VI', cost: 750 })
     let c = placeOrder(runner(), order)

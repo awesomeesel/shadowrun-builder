@@ -223,7 +223,8 @@ export function passOrderDays(character: Character, days: number): { character: 
   let c = character
   const arrived: string[] = []
   for (const o of character.play.orders) {
-    if (o.status !== 'ordered' || o.daysLeft === null) continue
+    // Orders still marked as waiting for the GM (that's no longer asked) are on their way too.
+    if (o.daysLeft === null) continue
     if (o.daysLeft <= days) {
       c = deliverOrder(c, o.id)
       arrived.push(o.name)

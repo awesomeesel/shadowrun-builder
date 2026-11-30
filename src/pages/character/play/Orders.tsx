@@ -2,7 +2,7 @@ import { PackageCheck, Truck, X } from 'lucide-react'
 import { cancelOrder, deliverOrder, formatAvailability } from '../../../rules/sr6/shopping'
 import type { CharacterContext } from '../CharacterPage'
 
-/** Gear bought and not here yet: waiting for the GM, or on its way. */
+/** Gear bought and not here yet. Orders from when the GM had to say yes count as on their way. */
 export function OrdersList({ character, update }: CharacterContext) {
   const orders = character.play.orders
   if (orders.length === 0) return null
@@ -23,10 +23,10 @@ export function OrdersList({ character, update }: CharacterContext) {
                 </span>
               </div>
               <div className="text-xs" title={o.breakdown}>
-                {o.status === 'asking-gm' ? (
-                  <span className="text-amber">Waiting for the GM’s OK</span>
-                ) : o.daysLeft === null ? (
+                {o.daysLeft === null ? (
                   <span className="text-muted">On its way; the GM says when it’s here</span>
+                ) : o.daysLeft <= 0 ? (
+                  <span className="text-accent">Ready: press It’s here</span>
                 ) : (
                   <span className="text-muted">
                     Arrives in {o.daysLeft} {o.daysLeft === 1 ? 'day' : 'days'}
@@ -34,11 +34,9 @@ export function OrdersList({ character, update }: CharacterContext) {
                 )}
               </div>
             </div>
-            {o.status === 'ordered' && (
-              <button className="btn px-2 py-0.5 text-xs" onClick={() => update((c) => deliverOrder(c, o.id))}>
-                <PackageCheck className="size-3.5" /> It’s here
-              </button>
-            )}
+            <button className="btn px-2 py-0.5 text-xs" onClick={() => update((c) => deliverOrder(c, o.id))}>
+              <PackageCheck className="size-3.5" /> It’s here
+            </button>
             <button
               className="text-muted hover:text-danger"
               aria-label={`Cancel ${o.name} and get the money back`}

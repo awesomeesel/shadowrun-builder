@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 38,
+    date: '2026-11-30',
+    title: 'Buying without waiting for the GM, and flipping through handouts',
+    items: [
+      'Flip through your handouts full screen: arrows at the left and right edge, the ← and → keys, or a swipe on your phone.',
+      'Purchases no longer wait for the GM’s OK: they go straight on order (or onto your sheet when they’re here today).',
+      'Anything stuck at “Waiting for the GM’s OK” now counts as on its way: press It’s here when you get it, or cancel for your money back.',
+    ],
+  },
+  {
     id: 37,
     date: '2026-11-30',
     title: 'Swap karma and nuyen',

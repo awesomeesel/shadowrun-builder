@@ -1,10 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Dices, ShoppingCart, Store, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { CatalogPicker } from '../../../components/CatalogPicker'
 import { noAutofill } from '../../../components/noAutofill'
 import { NumberInput } from '../../../components/ui'
-import { db, type CatalogEntry } from '../../../db/db'
+import type { CatalogEntry } from '../../../db/db'
 import { GearSchema } from '../../../model/character'
 import { recordRoll } from '../../../rules/sr6/play'
 import {
@@ -57,7 +56,7 @@ const yen = (n: number) => `${n.toLocaleString()}¥`
 /**
  * Buy gear the way the books describe: from a shop or the Matrix (legal or
  * licensed, with delivery time), or through a contact (Connection, Heat and
- * Loyalty, a finder's fee, maybe a rush). Optionally the GM says yes first.
+ * Loyalty, a finder's fee, maybe a rush).
  */
 export function ShopDialog({
   character,
@@ -86,12 +85,6 @@ export function ShopDialog({
   const [rush, setRush] = useState(false)
   const [rushDice, setRushDice] = useState(0)
   const [rushResult, setRushResult] = useState<{ passed: boolean; text: string } | null>(null)
-  const shared = useLiveQuery(
-    () => db.campaigns.filter((c) => c.role === 'player' && !c.closed && c.characterIds.includes(character.id)).count(),
-    [character.id],
-  )
-  const [askGm, setAskGm] = useState<boolean | null>(null)
-  const asking = askGm ?? !!shared
 
   const contact = character.contacts.find((c) => c.id === contactId)
   const license = character.licenses.find((l) => l.id === licenseId)
@@ -154,7 +147,7 @@ export function ShopDialog({
             ? 'Shop / Matrix'
             : `${contact?.name || 'Contact'}${contact?.role ? ` (${contact.role})` : ''}`,
         daysLeft: days,
-        status: asking ? 'asking-gm' : 'ordered',
+        status: 'ordered',
         breakdown: quote.lines.map((l) => `${l.label} ${yen(l.amount)}`).join(' · '),
       }),
     )
@@ -174,7 +167,7 @@ export function ShopDialog({
             </button>
             <button className="btn btn-primary" onClick={buy} disabled={!canBuy}>
               <ShoppingCart className="size-4" />
-              {asking ? 'Ask the GM' : 'Buy'}
+              Buy
               {quote && cost > 0 ? ` · ${yen(quote.price)}` : ''}
             </button>
           </>
@@ -445,23 +438,6 @@ export function ShopDialog({
             {short && <p className="mt-1 text-xs text-amber">That’s more than the {yen(character.nuyen)} you have.</p>}
           </section>
         )}
-
-        {shared ? (
-          <label className="flex items-start gap-2 text-xs">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-accent"
-              checked={asking}
-              onChange={(e) => setAskGm(e.target.checked)}
-            />
-            <span>
-              Ask the GM first
-              <span className="block text-muted">
-                The money is set aside now; the GM says yes or no from their screen, and a no gives it back.
-              </span>
-            </span>
-          </label>
-        ) : null}
       </PlayDialog>
       {picking && (
         <CatalogPicker
