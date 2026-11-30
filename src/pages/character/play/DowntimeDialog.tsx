@@ -1,5 +1,6 @@
 import { CalendarClock, GraduationCap, HeartPulse, House, Plus, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { noAutofillField } from '../../../components/noAutofill'
 import { NumberInput } from '../../../components/ui'
@@ -61,7 +62,8 @@ export function DowntimeDialog({
     onClose()
   }
 
-  return (
+  // On <body>: a card's backdrop blur would trap a fixed dialog inside it.
+  return createPortal(
     <>
       <div
         className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
@@ -411,7 +413,8 @@ export function DowntimeDialog({
         </div>
       </div>
       {healing && <HealDialog character={character} update={update} initial="rest" onClose={() => setHealing(false)} />}
-    </>
+    </>,
+    document.body,
   )
 }
 

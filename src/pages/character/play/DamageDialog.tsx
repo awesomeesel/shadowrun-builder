@@ -1,5 +1,6 @@
 import { ShieldAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { DieFace } from '../../../components/Dice'
 import type { Character } from '../../../model/character'
 import { computeDerived } from '../../../rules/sr6/derived'
@@ -78,7 +79,8 @@ export function DamageDialog({
     update((c) => recordRoll(c, label, result))
   }
 
-  return (
+  // On <body>: a card's backdrop blur would trap a fixed dialog inside it.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
       onClick={onClose}
@@ -207,6 +209,7 @@ export function DamageDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -2,6 +2,7 @@ import { noAutofill, noAutofillField } from './noAutofill'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import type { EntryKind } from '../books/extract'
 import { entrySummary, ratingRange, toCharacterItem, type TargetList } from '../books/toCharacter'
@@ -82,7 +83,8 @@ export function CatalogPicker({
   const bookById = new Map((books ?? []).map((b) => [b.id, b]))
   const indexing = books?.some((b) => b.indexedPages < b.pageCount || b.extractedVersion === 0)
 
-  return (
+  // On <body>: a card's backdrop blur would trap a fixed dialog inside it.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 sm:items-center sm:p-6"
       onClick={onClose}
@@ -164,7 +166,8 @@ export function CatalogPicker({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { DieFace } from '../../../components/Dice'
 import type { Roll } from '../../../rules/sr6/play'
 
@@ -66,24 +67,27 @@ export function PlayDialog({
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-  return (
+  // On <body>: cards have a backdrop blur, which would trap a fixed dialog inside the card it was opened from.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="card max-h-[92vh] w-full max-w-md overflow-y-auto p-5"
+        className="card flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-b-none sm:rounded-b-xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label={title}
       >
-        <h2 className="flex items-center gap-2 font-display text-xl">
+        <h2 className="flex shrink-0 items-center gap-2 px-5 pt-5 font-display text-xl">
           {icon} {title}
         </h2>
-        <div className="mt-4 grid gap-4 text-sm">{children}</div>
-        <div className="mt-5 flex justify-end gap-2">{footer}</div>
+        <div className="mt-4 grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pb-4 text-sm">{children}</div>
+        {/* Always in view, however long the dialog gets. */}
+        <div className="flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

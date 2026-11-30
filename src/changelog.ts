@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-11-30',
     title: 'More gear read from your books',
     items: [
+      'The Shop, Karma ↔ ¥, Heal, Damage, Downtime, End session and book picker dialogs open over the whole screen, with their buttons always in view; the Buy button could end up out of reach before.',
       'Tables printed beside a column of text are read now. That adds the Core Rulebook’s survival gear (gecko tape gloves, climbing and diving gear, gas mask, hazmat suit…), optical devices, sensors and industrial chemicals, and dozens of items from Body Shop, Firing Squad, Smooth Operations and Double Clutch.',
       'Your books are re-read from what’s already stored the next time you open the app; no need to add them again.',
     ],

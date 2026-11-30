@@ -1,5 +1,6 @@
 import { CalendarClock, Flag, HeartPulse } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { keepDriveSignedIn } from '../../../cloud/cloud'
 import { endSession, sessionEntries } from '../../../rules/sr6/play'
 import type { CharacterContext } from '../CharacterPage'
@@ -44,7 +45,8 @@ export function EndSessionDialog({
       <span className="tabular-nums">{value}</span>
     </div>
   )
-  return (
+  // On <body>: a card's backdrop blur would trap a fixed dialog inside it.
+  return createPortal(
     <>
       <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
         <div
@@ -115,6 +117,7 @@ export function EndSessionDialog({
         </div>
       </div>
       {healing && <HealDialog character={character} update={update} onClose={() => setHealing(false)} />}
-    </>
+    </>,
+    document.body,
   )
 }
