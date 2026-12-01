@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Crown, Plus, Radio } from 'lucide-react'
+import { Crown, PhoneMissed, Plus, Radio } from 'lucide-react'
 import { Link } from 'react-router'
 import { Portrait } from '../../components/art'
 import { db } from '../../db/db'
 import type { Character } from '../../model/character'
 import { isSharingConfigured } from '../../share/campaigns'
 import { isLive } from '../../share/sessionBoard'
+import { useMissedCalls } from '../../share/useMissedCalls'
 
 /**
  * The front page's campaigns: the ones you play in (with your runner) and the
@@ -72,6 +73,7 @@ export function CampaignList({ characters }: { characters: Character[] }) {
                               : 'Pick a runner'}
                     </div>
                   </div>
+                  {c.role === 'player' && <MissedBadge roomId={c.id} />}
                   {live && (
                     <span className="flex items-center gap-1 text-xs text-accent">
                       <span className="size-2 animate-pulse rounded-full bg-accent" />
@@ -85,5 +87,15 @@ export function CampaignList({ characters }: { characters: Character[] }) {
         </ul>
       )}
     </section>
+  )
+}
+
+function MissedBadge({ roomId }: { roomId: string }) {
+  const missed = useMissedCalls(roomId)
+  if (!missed.length) return null
+  return (
+    <span className="flex items-center gap-1 text-xs text-danger" title="Missed calls in the commlink">
+      <PhoneMissed className="size-3.5" /> {missed.length}
+    </span>
   )
 }

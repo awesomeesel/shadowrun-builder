@@ -84,6 +84,8 @@ Ideas and plans for Shadowrun Builder. Add your own anywhere; tick them off with
 - [ ] **Dice stats and awards** – luckiest roll, glitches, Edge burned; a recap card at the end of a campaign.
 - [x] **In-character chat** – the commlink on the campaign page: team messages, whispers, the GM as any cast member;
       legwork rolls show up there.
+- [x] **Phone call for whispers** – when the GM whispers to one runner (e.g. a tip from a contact), a commlink
+      "incoming call" pops up on that player's screen, on any page, silently; answer to read it.
 
 ## How to ship
 

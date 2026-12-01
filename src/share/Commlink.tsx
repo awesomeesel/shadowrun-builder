@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Lock, MessagesSquare, Search, Send, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useSearchParams } from 'react-router'
 import { noAutofillField } from '../components/noAutofill'
 import { db, type Campaign, type ChatMessage } from '../db/db'
 import { getTransport, latestSheets } from './campaigns'
@@ -256,6 +257,16 @@ function Bubble({
  */
 export function ChatDock({ campaign, me }: { campaign: Campaign; me: ChatMe }) {
   const [open, setOpen] = useState(false)
+  const [params, setParams] = useSearchParams()
+  // "?chat=1" (from an incoming call or a missed call) opens the chat right away.
+  const wanted = params.get('chat') === '1'
+  if (wanted && !open) setOpen(true)
+  useEffect(() => {
+    if (!wanted) return
+    const next = new URLSearchParams(params)
+    next.delete('chat')
+    setParams(next, { replace: true })
+  }, [wanted, params, setParams])
   const [uid, setUid] = useState('')
   const [readAt, setReadAt] = useState(() => lastReadAt(campaign.id))
   const messages = useLiveQuery(() => db.chatMessages.where('roomId').equals(campaign.id).toArray(), [campaign.id])

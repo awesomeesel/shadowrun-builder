@@ -112,5 +112,8 @@ export function lastRead(roomId: string): string {
 }
 
 export function markRead(roomId: string, at = new Date().toISOString()): void {
+  if (localStorage.getItem(READ_KEY(roomId)) === at) return
   localStorage.setItem(READ_KEY(roomId), at)
+  // Missed calls read now go away.
+  window.dispatchEvent(new Event('commlink-calls'))
 }

@@ -11,6 +11,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 44,
+    date: '2026-12-01',
+    title: 'Incoming calls',
+    items: [
+      'When the GM whispers to your runner in the commlink, as the GM or as a contact or anyone else from the cast, your commlink rings: an incoming call pops up with who’s calling, wherever you are in the app. Answer to read the message; only you see it. It makes no sound.',
+      'Open commlink in the call takes you straight to the chat. A call you ignore stays as a missed call on the campaign page and on its card on the front page, until you read it.',
+      'GMs: pick “Whisper to …” and “As …” in the commlink to call a runner as one of your characters.',
+    ],
+  },
+  {
     id: 43,
     date: '2026-11-30',
     title: 'Attribute maximums that follow the rules',

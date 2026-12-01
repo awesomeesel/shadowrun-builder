@@ -714,3 +714,90 @@
   opacity: 0;
   animation: splash-fade-up 0.5s ease-out 0.8s both;
 }
+
+/* Incoming commlink call (a whisper from the GM): pulsing rings, scanlines, a sweep and a glow. No sound. */
+.commlink-device {
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 80% at 50% 0%, rgb(62 232 181 / 0.14), transparent 60%),
+    linear-gradient(160deg, #0d1420, #070a10);
+  box-shadow:
+    0 0 0 1px rgb(62 232 181 / 0.35),
+    0 0 40px -8px rgb(62 232 181 / 0.45),
+    0 30px 80px -20px rgb(0 0 0 / 0.9),
+    inset 0 0 30px rgb(62 232 181 / 0.06);
+  animation: commlink-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.commlink-sweep {
+  background: linear-gradient(180deg, transparent, rgb(62 232 181 / 0.18), transparent);
+  animation: commlink-sweep 2.4s linear infinite;
+}
+.commlink-ring {
+  animation: commlink-ring 1.8s ease-out infinite;
+}
+.commlink-ring-2 {
+  animation-delay: 0.6s;
+}
+.commlink-ring-3 {
+  animation-delay: 1.2s;
+}
+.commlink-bar {
+  animation: commlink-bar 1.2s ease-in-out infinite;
+}
+.commlink-type {
+  animation: commlink-type 1.2s steps(12, end) both;
+}
+@keyframes commlink-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes commlink-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+@keyframes commlink-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes commlink-bar {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes commlink-type {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commlink-device,
+  .commlink-sweep,
+  .commlink-ring,
+  .commlink-bar,
+  .commlink-type {
+    animation: none;
+  }
+}

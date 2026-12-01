@@ -4,6 +4,7 @@ import { RulesHost } from './components/RulesPanel'
 import { Updates } from './components/Updates'
 import { JoinPage } from './share/JoinPage'
 import { ShareSync } from './share/ShareSync'
+import { IncomingCall } from './share/IncomingCall'
 import { EncounterPage } from './gm/EncounterPage'
 import { CampaignPage, SharedSheetPage } from './gm/Campaigns'
 import { GmHome } from './gm/GmHome'
@@ -55,6 +56,7 @@ export default function App() {
       <RouterProvider router={router} />
       <RulesHost />
       <ShareSync />
+      <IncomingCall />
       <Splash />
       <div className="print:hidden">
         <Updates />

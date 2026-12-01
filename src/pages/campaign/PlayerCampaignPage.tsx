@@ -15,6 +15,7 @@ import { MentionProvider } from '../../notes/scope'
 import { runnerRegister } from '../../notes/registers'
 import { WhoIsWho } from '../../notes/WhoIsWho'
 import { ChatDock } from '../../share/Commlink'
+import { MissedCallsBar } from '../../share/MissedCalls'
 import { GmInbox } from '../../share/GmInbox'
 import { HandoutsSection } from '../../share/Handouts'
 import { isLive } from '../../share/sessionBoard'
@@ -152,6 +153,7 @@ function RunnerPlay({ campaign, runnerId, live }: { campaign: Campaign; runnerId
           )}
         </section>
         {switching && <PickRunner campaign={campaign} />}
+        <MissedCallsBar roomId={campaign.id} />
         <SyncNotice characterId={character.id} name={character.name} />
         <GmInbox character={character} update={update} />
         <PlayArea character={character} update={update} place={{ campaignId: campaign.id, live }} />
